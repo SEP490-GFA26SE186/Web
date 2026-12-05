@@ -1,0 +1,60 @@
+name: Deploy
+
+# CD cho Web: CI (lint + test + build) chay xong va PASS tren nhanh main -> build ban production va
+# day len Cloudflare Pages (project `storyweaver`). Thay cho buoc lam tay o BE/DEPLOY-UPDATE.md muc 4.1.
+# Chay tay: tab Actions -> Deploy -> Run workflow (deploy dung commit moi nhat cua main).
+#
+# Can tao truoc (Settings -> Secrets and variables -> Actions):
+#   secrets.CLOUDFLARE_API_TOKEN   token quyen "Cloudflare Pages: Edit"
+#   secrets.CLOUDFLARE_ACCOUNT_ID  Account ID cua tai khoan Cloudflare chua project `storyweaver`
+#   vars.VITE_API_URL              https://api.storyweaver.id.vn/api/v1 (gan cung vao file JS luc build)
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Hai lan deploy khong chay chong nhau; lan sau doi lan truoc xong (khong huy giua chung).
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: build + deploy Cloudflare Pages
+    # workflow_run: chi khi CI pass va do push vao main (khong deploy tu pull request).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      VITE_API_URL: ${{ vars.VITE_API_URL }}
+    steps:
+      - name: Kiem tra cau hinh
+        run: |
+          if [ -z "$VITE_API_URL" ]; then
+            echo "::error::Chua dat Variable VITE_API_URL (Settings -> Secrets and variables -> Actions -> Variables)"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          # Deploy dung commit vua qua CI, khong phai commit moi hon co the da len main sau do.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Deploy len Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name storyweaver --branch main --commit-hash ${{ github.event.workflow_run.head_sha || github.sha }}
