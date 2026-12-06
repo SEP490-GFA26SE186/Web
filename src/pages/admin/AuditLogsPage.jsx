@@ -30,9 +30,6 @@ const PREFIX_LABELS = {
 };
 const ROLE = { admin: "Admin", specialist: "Chuyên gia sư phạm", parent: "Phụ huynh" };
 
-/** Tóm tắt trạng thái trước → sau (JSON nhỏ). */
-const brief = (v) => (v == null ? "" : typeof v === "object" ? Object.entries(v).map(([k, x]) => `${k}: ${typeof x === "object" ? JSON.stringify(x) : x}`).join(", ") : String(v));
-
 // Nhật ký thao tác của Admin và Chuyên gia sư phạm (admin_audit_logs) — chỉ ghi thêm.
 function AuditLogsPage() {
   const [action, setAction] = useState("all");
@@ -58,20 +55,16 @@ function AuditLogsPage() {
       <section className={`card overflow-x-auto transition-opacity ${isFetching && !isLoading ? "opacity-60" : ""}`}>
         <LoadState isLoading={isLoading} error={error} empty={!logs.length} emptyText="Chưa có thao tác nào." />
         {logs.length > 0 && (
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[560px] text-sm">
             <thead className="border-b border-outline text-left text-xs text-navy/60">
-              <tr><th className="px-5 py-3">Thời điểm</th><th>Người làm</th><th>Thao tác</th><th className="pr-5">Chi tiết</th></tr>
+              <tr><th className="px-5 py-3">Thời điểm</th><th>Người làm</th><th className="pr-5">Thao tác</th></tr>
             </thead>
             <tbody className="divide-y divide-outline">
               {logs.map((l) => (
                 <tr key={l.id} className="align-top">
                   <td className="px-5 py-2.5 whitespace-nowrap">{formatDateTime(l.createdAt)}</td>
                   <td className="py-2.5">{l.actor.name} <span className="text-xs text-navy/50">({ROLE[l.actor.role]})</span></td>
-                  <td className="py-2.5 font-semibold">{ACTION_LABELS[l.action] ?? l.action}</td>
-                  <td className="py-2.5 pr-5 text-xs text-navy/65">
-                    {l.beforeState && <p>Trước: {brief(l.beforeState)}</p>}
-                    {l.afterState && <p>Sau: {brief(l.afterState)}</p>}
-                  </td>
+                  <td className="py-2.5 pr-5 font-semibold">{ACTION_LABELS[l.action] ?? l.action}</td>
                 </tr>
               ))}
             </tbody>
