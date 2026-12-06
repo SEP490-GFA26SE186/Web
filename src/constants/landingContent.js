@@ -79,7 +79,7 @@ export const PRINCIPLES = [
     icon: "check",
     tone: "secondary",
     title: "Ba mẹ duyệt trước, bé mới đọc",
-    desc: "Chữ do AI viết đi qua bộ lọc từ khoá do kiểm duyệt viên quản lý. Truyện chỉ lên giá sách của bé khi ba mẹ đã xem và bấm hoàn tất. Truyện trên Chợ được kiểm duyệt viên đọc từng trang theo checklist.",
+    desc: "Chữ do AI viết đi qua bộ lọc từ khoá do kiểm duyệt viên quản lý. Truyện chỉ lên giá sách của bé khi ba mẹ đã xem và bấm hoàn tất. Truyện trên Chợ được kiểm duyệt viên đọc từng trang trước khi đăng bán.",
   },
   {
     icon: "noCamera",
@@ -188,7 +188,7 @@ export const AUDIENCES = [
     desc: "Truyện ba mẹ đã viết có thể đăng lên Chợ truyện để các gia đình khác cùng dùng (cần gói Gia đình và hồ sơ người bán được duyệt).",
     bullets: [
       "Tên thật của gia đình được thay bằng tên chung trước khi đăng",
-      "Kiểm duyệt viên đọc từng trang theo checklist trước khi lên Chợ",
+      "Kiểm duyệt viên đọc từng trang trước khi lên Chợ",
       "Nhận 80% giá bán; tiền giữ 3 ngày rồi rút về tài khoản ngân hàng",
     ],
     cta: "Bắt đầu viết truyện",
@@ -207,7 +207,7 @@ export const FAQS = [
   },
   {
     q: "Ai kiểm tra nội dung trước khi bé đọc?",
-    a: "Truyện của gia đình: ba mẹ đọc lại và bấm hoàn tất. Truyện mua trên Chợ: kiểm duyệt viên đọc 100% số trang theo checklist sư phạm. Phụ huynh có thể báo cáo truyện không phù hợp; đủ nhiều báo cáo, truyện tự tạm gỡ chờ xem lại.",
+    a: "Truyện của gia đình: ba mẹ đọc lại và bấm hoàn tất. Truyện mua trên Chợ: kiểm duyệt viên đọc 100% số trang trước khi đăng bán. Phụ huynh có thể báo cáo truyện không phù hợp; đủ nhiều báo cáo, truyện tự tạm gỡ chờ xem lại.",
   },
   {
     q: "Credit là gì, có mất phí không?",

@@ -1,7 +1,7 @@
 import api, { getErrorMessage } from "./api";
 import useAuthStore from "../stores/authStore";
 
-// Kiểm duyệt (rev8): hàng đợi truyện đăng bán, nhận bài, xem trang, quyết định (checklist chỉ ở web);
+// Kiểm duyệt (rev8): hàng đợi truyện đăng bán, nhận bài, xem trang, quyết định;
 // hồ sơ người bán. Lỗi BE (422 kèm errors) giữ nguyên message tiếng Việt.
 const call = async (request) => {
   try {
