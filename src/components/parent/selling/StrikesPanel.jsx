@@ -59,7 +59,7 @@ function StrikesPanel() {
         <AlertTriangle size={20} className="text-danger" /> Cảnh cáo ({data.activeStrikes}/{data.strikeLimit} còn hiệu lực)
       </h2>
       <p className="text-sm text-navy/60">
-        Mỗi cảnh cáo có hiệu lực 90 ngày. Đủ {data.strikeLimit} cảnh cáo còn hiệu lực thì tài khoản bán bị khoá. Ba mẹ được kháng nghị mỗi cảnh cáo một lần.
+        Mỗi cảnh cáo có hiệu lực {data.strikeValidDays ?? 90} ngày. Đủ {data.strikeLimit} cảnh cáo còn hiệu lực thì tài khoản bán bị khoá. Ba mẹ được kháng nghị mỗi cảnh cáo một lần.
       </p>
       <ul className="divide-y divide-outline">
         {data.strikes.map((s) => {

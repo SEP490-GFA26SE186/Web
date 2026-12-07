@@ -8,9 +8,9 @@ import { Select } from "../ui";
 
 /**
  * Cảnh cáo tác giả. `seller` = { id, displayName } cố định (từ báo cáo / truyện bị gỡ), hoặc truyền
- * `sellers` để chuyên gia chọn. Cảnh cáo hiệu lực 90 ngày; đủ 3 → BE khoá tài khoản bán.
+ * `sellers` để chuyên gia chọn. Đủ số cảnh cáo còn hiệu lực theo cấu hình → BE khoá tài khoản bán.
  */
-function StrikeModal({ seller, sellers, source = "report", sourceId, defaultReason = "", onClose }) {
+function StrikeModal({ seller, sellers, source = "report", sourceId, validDays, defaultReason = "", onClose }) {
   const [sellerId, setSellerId] = useState(seller?.id ?? "");
   const [reason, setReason] = useState(defaultReason);
   const issue = useIssueStrike();
@@ -40,7 +40,7 @@ function StrikeModal({ seller, sellers, source = "report", sourceId, defaultReas
       open
       onClose={onClose}
       title="Cảnh cáo tác giả"
-      description={`Nguồn: ${STRIKE_SOURCES[source]}. Cảnh cáo hiệu lực 90 ngày, người bán thấy lý do và được kháng nghị một lần.`}
+      description={`Nguồn: ${STRIKE_SOURCES[source]}. Cảnh cáo hiệu lực ${validDays ? `${validDays} ngày` : "theo cấu hình"}, người bán thấy lý do và được kháng nghị một lần.`}
       size="max-w-lg"
       footer={
         <>

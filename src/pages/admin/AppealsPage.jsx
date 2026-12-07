@@ -5,6 +5,7 @@ import { PageHeader, Tabs } from "../../components/admin/AdminUi";
 import api, { getErrorMessage } from "../../services/api";
 import { APPEAL_STATUS, STRIKE_SOURCES, formatDate, formatDateTime } from "../../constants/moderation";
 import { toast } from "../../stores/toastStore";
+import useAuthStore from "../../stores/authStore";
 
 const call = async (request) => {
   try {
@@ -26,6 +27,7 @@ function AppealsPage() {
   const [status, setStatus] = useState("pending");
   const [notes, setNotes] = useState({});
   const queryClient = useQueryClient();
+  const myId = useAuthStore((s) => s.user?.id);
   const { data: appeals = [], isLoading, error } = useQuery({
     queryKey: ["admin", "appeals", status],
     queryFn: async () => (await call(api.get("/admin/appeals", { params: { status } }))).appeals,
@@ -71,7 +73,10 @@ function AppealsPage() {
                   </p>
                 )}
               </div>
-              {a.status === "pending" && (
+              {a.status === "pending" && a.strike.issuer?.id === myId && (
+                <p className="text-sm text-navy/60">Bạn là người ra cảnh cáo này nên không tự xét kháng nghị — Admin khác sẽ xét.</p>
+              )}
+              {a.status === "pending" && a.strike.issuer?.id !== myId && (
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     value={notes[a.id] ?? ""}

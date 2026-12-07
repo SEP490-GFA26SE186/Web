@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, Loader2, PauseCircle, PenLine } from "lucide-react";
-import StrikeModal from "../../components/specialist/StrikeModal";
+import { Loader2, PauseCircle, PenLine } from "lucide-react";
 import { DECISION_LABELS, REVIEW_TYPES, formatDateTime } from "../../constants/moderation";
 import { ROUTES } from "../../constants/routes";
 import { useRestrictedListings } from "../../hooks/useSpecialist";
@@ -11,10 +10,10 @@ const TABS = [
   { value: "archived", label: "Đã gỡ hẳn" },
 ];
 
+// Không có nút cảnh cáo: gỡ hẳn đã tự cảnh cáo tác giả (một vi phạm một cảnh cáo); cảnh cáo khác ra ở trang Báo cáo / Cảnh cáo.
 // Truyện tạm gỡ: ẩn khỏi chợ, không mua được, bé đã mua tạm không đọc được — chờ chuyên gia xem lại để giữ hoặc gỡ hẳn.
 function SuspendedPage() {
   const [status, setStatus] = useState("suspended");
-  const [strike, setStrike] = useState(null);
   const { data: rows = [], isLoading, error } = useRestrictedListings(status);
 
   return (
@@ -63,15 +62,11 @@ function SuspendedPage() {
                     <PenLine size={15} /> {REVIEW_TYPES[r.reviewType]?.label}: xem lại
                   </Link>
                 )}
-                <button type="button" onClick={() => setStrike({ id: l.seller.id, displayName: l.seller.displayName })} className="btn-ghost px-4 py-2 text-sm">
-                  <AlertTriangle size={15} /> Cảnh cáo
-                </button>
               </li>
             );
           })}
         </ul>
       </section>
-      {strike && <StrikeModal seller={strike} source="takedown" onClose={() => setStrike(null)} />}
     </div>
   );
 }

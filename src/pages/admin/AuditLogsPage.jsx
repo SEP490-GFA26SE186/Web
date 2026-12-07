@@ -20,6 +20,11 @@ const ACTION_LABELS = {
   "appeal.rejected": "Từ chối kháng nghị",
   "strike.issue": "Cảnh cáo tác giả",
   "listing.suspend": "Tạm gỡ truyện",
+  "listing.keep": "Giữ truyện (hậu kiểm)",
+  "listing.takedown": "Gỡ hẳn truyện",
+  "checkpoint.ok": "Soát câu hỏi: ổn",
+  "checkpoint.flag": "Soát câu hỏi: gắn cờ",
+  "checkpoint.unflag": "Soát câu hỏi: gỡ cờ",
   "report.dismiss": "Bác báo cáo",
   "audit.schedule": "Chọn đợt kiểm tra ngẫu nhiên",
   "reconcile.fix_counters": "Tính lại bộ đếm truyện",
@@ -33,7 +38,7 @@ const ACTION_LABELS = {
 };
 const PREFIX_LABELS = {
   all: "Tất cả", account: "Tài khoản", plan: "Gói", price_tier: "Bậc giá", setting: "Cấu hình", refund: "Hoàn tiền",
-  withdrawal: "Rút tiền", appeal: "Kháng nghị", strike: "Cảnh cáo", listing: "Truyện", report: "Báo cáo", review: "Đánh giá", ai: "Quyền dùng AI", audit: "Kiểm tra", reconcile: "Đối soát", scheduler: "Chu kỳ hệ thống",
+  withdrawal: "Rút tiền", appeal: "Kháng nghị", strike: "Cảnh cáo", listing: "Truyện", report: "Báo cáo", review: "Đánh giá", ai: "Quyền dùng AI", audit: "Kiểm tra", reconcile: "Đối soát", scheduler: "Chu kỳ hệ thống", checkpoint: "Soát câu hỏi",
 };
 const ROLE = { admin: "Admin", specialist: "Chuyên gia sư phạm", parent: "Phụ huynh" };
 

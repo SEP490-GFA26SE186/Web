@@ -11,7 +11,7 @@ const strikeState = (s) =>
       ? { label: `Hiệu lực đến ${formatDate(s.expiresAt)}`, tone: "bg-danger-tint text-danger" }
       : { label: "Hết hạn", tone: "bg-navy-tint text-navy" };
 
-// Cảnh cáo tác giả: hiệu lực 90 ngày; đủ 3 cảnh cáo còn hiệu lực → tài khoản bán bị khoá (ẩn mọi truyện).
+// Cảnh cáo tác giả: hiệu lực strikeValidDays ngày; đủ strikeLimit cảnh cáo còn hiệu lực → tài khoản bán bị khoá (ẩn mọi truyện).
 // Người bán kháng nghị một lần / cảnh cáo; Admin (khác người ra cảnh cáo) xét.
 function StrikesPage() {
   const [activeOnly, setActiveOnly] = useState(true);
@@ -29,7 +29,7 @@ function StrikesPage() {
           </p>
           <h1 className="text-3xl">Cảnh cáo tác giả</h1>
           <p className="mt-1 max-w-2xl text-navy/70">
-            Cảnh cáo hiệu lực 90 ngày. Đủ <b>{data?.strikeLimit ?? 3}</b> cảnh cáo còn hiệu lực thì tài khoản bán bị khoá. Người bán được kháng nghị, Admin xét.
+            Cảnh cáo hiệu lực {data?.strikeValidDays ?? 90} ngày. Đủ <b>{data?.strikeLimit ?? 3}</b> cảnh cáo còn hiệu lực thì tài khoản bán bị khoá. Người bán được kháng nghị, Admin xét.
           </p>
         </div>
         <button type="button" onClick={() => setIssuing(true)} className="btn-primary shrink-0 self-start whitespace-nowrap">
@@ -68,7 +68,7 @@ function StrikesPage() {
           })}
         </ul>
       </section>
-      {issuing && <StrikeModal sellers={sellers} source="report" onClose={() => setIssuing(false)} />}
+      {issuing && <StrikeModal sellers={sellers} source="report" validDays={data?.strikeValidDays} onClose={() => setIssuing(false)} />}
     </div>
   );
 }
