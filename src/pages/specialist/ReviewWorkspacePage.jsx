@@ -3,7 +3,6 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Eye, Loader2, Lock } from "lucide-react";
 import CaselTag from "../../components/parent/library/CaselTag";
 import { DECISION_LABELS, LISTING_STATUS, REVIEW_TYPES } from "../../constants/moderation";
-import { REVIEW_CHECKLIST } from "../../constants/reviewChecklist";
 import { CHECKPOINT_TYPES, EMOTIONS } from "../../constants/story";
 import { ROUTES } from "../../constants/routes";
 import { useClaimReview, useDecideReview, useReview, useViewPage } from "../../hooks/useSpecialist";
@@ -77,14 +76,12 @@ function CheckpointBlock({ cp, characters }) {
 }
 
 // Không gian duyệt một truyện đăng bán: nhận bài → xem từng trang (đánh dấu đã xem, nhận xét) →
-// checklist 7 nguyên tắc (chỉ ở web, không gửi API) → quyết định. Nút Duyệt chỉ bật khi đã xem 100% trang
-// và tick đủ checklist; BE vẫn tự kiểm số trang đã xem.
+// quyết định. Nút Duyệt chỉ bật khi đã xem 100% trang; BE vẫn tự kiểm số trang đã xem.
 function Workspace({ reviewId }) {
   const { data, isLoading, error } = useReview(reviewId);
   const claim = useClaimReview(reviewId);
   const view = useViewPage(reviewId);
   const decide = useDecideReview(reviewId);
-  const [checks, setChecks] = useState({});
   const [comment, setComment] = useState("");
   const [notes, setNotes] = useState({});
   const [strike, setStrike] = useState(false);
@@ -96,8 +93,7 @@ function Workspace({ reviewId }) {
   const viewed = new Map(pageViews.map((v) => [v.pageId, v]));
   const pagesTotal = story.pages.length;
   const pagesViewed = story.pages.filter((p) => viewed.has(p.id)).length;
-  const checklistPassed = REVIEW_CHECKLIST.filter((i) => checks[i.code]).length;
-  const canApprove = pagesViewed === pagesTotal && checklistPassed === REVIEW_CHECKLIST.length;
+  const canApprove = pagesViewed === pagesTotal;
   const cpAfter = new Map(story.checkpoints.map((c) => [c.afterPageId, c]));
   const aiUnedited = {
     pages: story.pages.filter((p) => p.origin === "ai").length,
@@ -165,7 +161,7 @@ function Workspace({ reviewId }) {
       )}
 
       <p className="text-sm font-semibold text-navy/70" aria-live="polite">
-        Đã xem {pagesViewed}/{pagesTotal} trang • Checklist đạt {checklistPassed}/{REVIEW_CHECKLIST.length}
+        Đã xem {pagesViewed}/{pagesTotal} trang
       </p>
 
       {story.pages.map((page) => {
@@ -213,19 +209,7 @@ function Workspace({ reviewId }) {
       })}
 
       <section className="card space-y-3 p-5">
-        <h2 className="text-lg">Checklist 7 nguyên tắc</h2>
-        {REVIEW_CHECKLIST.map((item) => (
-          <label key={item.code} className="flex items-start gap-3 text-sm">
-            <input
-              type="checkbox"
-              disabled={!canAct}
-              checked={!!checks[item.code]}
-              onChange={(e) => setChecks((m) => ({ ...m, [item.code]: e.target.checked }))}
-              className="mt-1 h-4 w-4"
-            />
-            {item.description}
-          </label>
-        ))}
+        <h2 className="text-lg">Quyết định</h2>
         <textarea
           value={comment}
           onChange={(e) => setComment(e.target.value)}
@@ -247,7 +231,7 @@ function Workspace({ reviewId }) {
               key={d.value}
               type="button"
               disabled={!canAct || decide.isPending || (d.value === "approved" && !canApprove)}
-              title={d.value === "approved" && !canApprove ? "Cần xem hết các trang và tick đủ checklist" : undefined}
+              title={d.value === "approved" && !canApprove ? "Cần xem hết các trang" : undefined}
               onClick={() => submit(d.value)}
               className={`${d.tone} disabled:opacity-50`}
             >
@@ -258,7 +242,7 @@ function Workspace({ reviewId }) {
         </div>
         {canAct && !canApprove && (
           <p className="text-xs text-navy/60">
-            Xem hết {pagesTotal} trang (bấm “Đánh dấu đã xem”) và tick đủ {REVIEW_CHECKLIST.length} mục checklist để bật nút {decisions[0].label}.
+            Xem hết {pagesTotal} trang (bấm “Đánh dấu đã xem”) để bật nút {decisions[0].label}.
           </p>
         )}
         {decided && review.comment && <p className="text-sm text-navy/60">Nhận xét đã gửi: {review.comment}</p>}

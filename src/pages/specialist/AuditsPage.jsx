@@ -7,7 +7,7 @@ import { useAudits, useRunAudits } from "../../hooks/useSpecialist";
 import { toast } from "../../stores/toastStore";
 
 // Kiểm tra ngẫu nhiên: mỗi tuần hệ thống chọn vài truyện đang bán (ưu tiên truyện lâu chưa kiểm) để chuyên gia
-// xem lại theo checklist. Không ảnh hưởng truyện khi đang kiểm; gỡ hẳn nếu phát hiện vi phạm.
+// xem lại. Không ảnh hưởng truyện khi đang kiểm; gỡ hẳn nếu phát hiện vi phạm.
 function AuditsPage() {
   const [count, setCount] = useState(3);
   const { data: audits = [], isLoading, error } = useAudits();
@@ -28,7 +28,7 @@ function AuditsPage() {
           </p>
           <h1 className="text-3xl">Kiểm tra ngẫu nhiên</h1>
           <p className="mt-1 max-w-2xl text-navy/70">
-            Mỗi tuần hệ thống tự chọn vài truyện đang bán để xem lại theo checklist, kể cả truyện chưa ai báo cáo. Truyện vẫn bán bình thường trong lúc kiểm.
+            Mỗi tuần hệ thống tự chọn vài truyện đang bán để xem lại, kể cả truyện chưa ai báo cáo. Truyện vẫn bán bình thường trong lúc kiểm.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2 self-start whitespace-nowrap">
