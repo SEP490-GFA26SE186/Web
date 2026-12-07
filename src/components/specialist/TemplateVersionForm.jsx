@@ -18,6 +18,12 @@ const ROLES = [
 const ALL_EMOTIONS = Object.keys(EMOTIONS);
 const TITLE_AUTO_MAX = 60;
 const PROMPTS_MAX = 3;
+// BE chặn ban hành khi ô ① dài quá limits.question_max_words (seed 15, chưa có API đọc) — AI từ chối câu hỏi dài hơn.
+const QUESTION_MAX_WORDS = 15;
+
+/** Đếm "tiếng" như BE templateRules.countWords: tách theo khoảng trắng, bỏ dấu câu đứng riêng; {NVx} = 1 tiếng. */
+const countWords = (text) =>
+  String(text ?? "").split(/\s+/).filter((p) => /\{NV\d+\}/.test(p) || /[\p{L}\p{N}]/u.test(p)).length;
 
 // Tên trường BE dùng trong thông báo 422 → nhãn tiếng Việt
 const FIELD_LABELS = {
@@ -102,6 +108,8 @@ const toPayload = (form, format) => {
 const publishMissing = (form, format) => {
   const missing = [];
   if (!form.questionFrame.trim()) missing.push(FIELD_LABELS.questionFrame);
+  const words = countWords(form.questionFrame);
+  if (words > QUESTION_MAX_WORDS) missing.push(`${FIELD_LABELS.questionFrame} (${words} tiếng, tối đa ${QUESTION_MAX_WORDS})`);
   const prompts = form.parentPrompts.map((p) => p.trim()).filter(Boolean);
   if (prompts.length < 1 || prompts.length > PROMPTS_MAX) missing.push(`${FIELD_LABELS.parentPrompts} (1–3 câu)`);
   if (!form.rationale.trim()) missing.push(FIELD_LABELS.rationale);
@@ -251,6 +259,7 @@ function TemplateVersionForm({ template, subSkills = [], defaultSubSkillId = "",
     }));
 
   const resolvedTitle = meta.title.trim() || autoTitle(form.questionFrame);
+  const questionWords = countWords(form.questionFrame);
 
   const fail = (err) => {
     const labels = missingLabels(err.message);
@@ -413,6 +422,9 @@ function TemplateVersionForm({ template, subSkills = [], defaultSubSkillId = "",
             className={`${inputClass} resize-none`}
             placeholder="Mô tả câu hỏi cần hỏi bé…"
           />
+          <p className={`-mt-1 text-right text-xs ${questionWords > QUESTION_MAX_WORDS ? "font-semibold text-danger" : "text-navy/50"}`}>
+            {`${questionWords}/${QUESTION_MAX_WORDS} tiếng${questionWords > QUESTION_MAX_WORDS ? " — rút gọn lại mới ban hành được" : ""}`}
+          </p>
           {format === "emotion_pick" && (
             <label className="flex items-center gap-2 text-sm font-semibold">
               <input type="checkbox" checked={form.needsTarget} onChange={(e) => setForm((f) => ({ ...f, needsTarget: e.target.checked }))} />
