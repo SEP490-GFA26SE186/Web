@@ -7,7 +7,6 @@ import ChildFormModal from "../../components/parent/children/ChildFormModal";
 import KidPinCard from "../../components/parent/children/KidPinCard";
 import EnterKidModeButton from "../../components/parent/children/EnterKidModeButton";
 import useAuthStore from "../../stores/authStore";
-import ReadingSettingsCard from "../../components/parent/children/ReadingSettingsCard";
 import { useCreateChild, useDeleteChild, useSelectedChild, useUpdateChild } from "../../hooks/useChildProfile";
 import useParentStore from "../../stores/parentStore";
 import { toast as notify } from "../../stores/toastStore";
@@ -138,12 +137,8 @@ function ChildrenPage() {
           </section>
 
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* key theo bé để form được khởi tạo lại khi chuyển hồ sơ */}
-            <ReadingSettingsCard key={active.id} child={active} />
-            <div className="flex flex-col gap-6">
-              <CharacterCard child={active} onEdit={() => openModal("edit")} />
-              <KidPinCard />
-            </div>
+            <CharacterCard child={active} onEdit={() => openModal("edit")} />
+            <KidPinCard />
           </section>
         </>
       )}

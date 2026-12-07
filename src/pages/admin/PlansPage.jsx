@@ -81,9 +81,9 @@ function PlanModal({ plan, onClose }) {
 // order_items / subscriptions cũ trỏ tới). Không hiện trên UI quản lý gói.
 const LEGACY_PLAN_CODES = ["FAMILY_MONTH", "FAMILY_YEAR"];
 
-function PlanTable({ plans, onEdit, muted = false }) {
+function PlanTable({ plans, onEdit }) {
   return (
-    <table className={`w-full min-w-[640px] text-sm ${muted ? "text-navy/55" : ""}`}>
+    <table className="w-full min-w-[640px] text-sm">
       <thead className="border-b border-outline text-left text-xs text-navy/60">
         <tr><th className="px-5 py-3">Gói</th><th>Giá</th><th>Credit</th><th>Đã bán</th><th className="pr-5" /></tr>
       </thead>
@@ -92,7 +92,6 @@ function PlanTable({ plans, onEdit, muted = false }) {
           <tr key={p.id}>
             <td className="px-5 py-3">
               <p className="font-bold">{p.name}</p>
-              <p className="text-xs text-navy/55">{p.code} • {p.kind === "free" ? "quà đăng ký (tặng một lần)" : muted ? "ngừng bán" : "gói credit"}</p>
             </td>
             <td>{p.kind === "free" ? "—" : money(p.priceVnd)}</td>
             <td>{p.credits}</td>
@@ -113,10 +112,9 @@ function PlanTable({ plans, onEdit, muted = false }) {
 function PlansPage() {
   const { data: plans = [], isLoading, error } = useAdminPlans();
   const [editing, setEditing] = useState(null); // null | "new" | plan
-  // Gói tháng / năm cũ ẩn hẳn; gói credit Admin tự tắt gom xuống dưới để bật lại được. Gói FREE luôn bật.
+  // Gói tháng / năm cũ và gói đã ngừng bán ẩn hẳn. Gói FREE luôn bật.
   const shown = plans.filter((p) => !LEGACY_PLAN_CODES.includes(p.code));
   const active = shown.filter((p) => p.isActive);
-  const stopped = shown.filter((p) => !p.isActive);
 
   return (
     <div className="space-y-6">
@@ -127,19 +125,8 @@ function PlansPage() {
       </PageHeader>
 
       <section className="card overflow-x-auto">
-        <LoadState isLoading={isLoading} error={error} empty={!plans.length} />
+        <LoadState isLoading={isLoading} error={error} empty={!active.length} />
         {active.length > 0 && <PlanTable plans={active} onEdit={setEditing} />}
-        {stopped.length > 0 && (
-          <details className="border-t border-outline">
-            <summary className="cursor-pointer px-5 py-3 text-sm font-semibold text-navy/60 hover:text-navy">
-              Gói đã ngừng bán ({stopped.length})
-            </summary>
-            <p className="px-5 pb-2 text-xs text-navy/55">
-              Gói đã tắt không hiện cho phụ huynh. Bật lại “Đang mở bán” nếu muốn bán tiếp.
-            </p>
-            <PlanTable plans={stopped} onEdit={setEditing} muted />
-          </details>
-        )}
       </section>
 
       <section className="card space-y-3 p-5">
