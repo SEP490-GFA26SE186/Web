@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AlertCircle, ArrowLeftRight, Banknote, Download, Gavel, HandCoins, Landmark, Loader2, Wallet } from "lucide-react";
 import FinanceChart from "../../components/admin/FinanceChart";
+import SchedulerCard from "../../components/admin/SchedulerCard";
 import { RANGES, money } from "../../components/admin/adminFormat";
 import { Badge, Button, Card, CardHeader, EmptyState, KeyValueList, ListRow, PageHeader, SegmentedControl, Skeleton, StatTile } from "../../components/ui";
 import { ROUTES } from "../../constants/routes";
@@ -165,6 +166,8 @@ function AdminDashboardPage() {
                   ]}
                 />
               </Card>
+
+              <SchedulerCard index={6} />
             </div>
           </div>
         </div>

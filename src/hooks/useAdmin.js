@@ -11,7 +11,9 @@ import {
   getFinanceSummary,
   getReconciliation,
   getRefunds,
+  getSchedulerInfo,
   getSettings,
+  runScheduler,
   setAccountActive,
   updatePlan,
   updateSetting,
@@ -22,6 +24,7 @@ export const adminKeys = {
   overview: ["admin", "overview"],
   finance: (range) => ["admin", "finance", range],
   reconciliation: ["admin", "reconciliation"],
+  scheduler: ["admin", "scheduler"],
   accounts: (params) => ["admin", "accounts", params],
   plans: ["admin", "plans"],
   settings: ["admin", "settings"],
@@ -41,6 +44,8 @@ export const useFinanceSummary = (range) =>
 
 export const useReconciliation = () => useQuery({ queryKey: adminKeys.reconciliation, queryFn: getReconciliation });
 export const useFixCounters = () => useAdminMutation(fixCounters);
+export const useSchedulerInfo = () => useQuery({ queryKey: adminKeys.scheduler, queryFn: getSchedulerInfo, staleTime: Infinity });
+export const useRunScheduler = () => useAdminMutation(runScheduler);
 
 export const useAccounts = (params) => useQuery({ queryKey: adminKeys.accounts(params), queryFn: () => getAccounts(params), placeholderData: keepPreviousData });
 export const useSetAccountActive = () => useAdminMutation(({ userId, isActive }) => setAccountActive(userId, isActive));

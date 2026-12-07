@@ -26,10 +26,11 @@ const ACTION_LABELS = {
   "withdrawal.mark_paid": "Xác nhận đã chuyển tiền rút",
   "withdrawal.reject": "Từ chối yêu cầu rút tiền",
   "review.hide": "Ẩn đánh giá",
+  "scheduler.run": "Chạy chu kỳ hệ thống",
 };
 const PREFIX_LABELS = {
   all: "Tất cả", account: "Tài khoản", plan: "Gói", price_tier: "Bậc giá", setting: "Cấu hình", refund: "Hoàn tiền",
-  withdrawal: "Rút tiền", appeal: "Kháng nghị", strike: "Cảnh cáo", listing: "Truyện", report: "Báo cáo", audit: "Kiểm tra", reconcile: "Đối soát",
+  withdrawal: "Rút tiền", appeal: "Kháng nghị", strike: "Cảnh cáo", listing: "Truyện", report: "Báo cáo", audit: "Kiểm tra", reconcile: "Đối soát", scheduler: "Chu kỳ hệ thống",
 };
 const ROLE = { admin: "Admin", specialist: "Chuyên gia sư phạm", parent: "Phụ huynh" };
 
