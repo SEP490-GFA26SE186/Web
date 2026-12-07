@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, Bot, ChevronRight, Loader2, PenLine, Plus } from "lucide-react";
+import { BookOpen, BookPlus, Bot, ChevronRight, Loader2, PenLine, Plus } from "lucide-react";
 import CaselTag from "../../../components/parent/library/CaselTag";
 import { coverOf } from "../../../components/parent/library/storyMeta";
 import StoryCover from "../../../components/parent/StoryCover";
+import ShelfDialog from "../../../components/parent/studio/ShelfDialog";
+import { Button } from "../../../components/ui";
 import { STORY_STATUS_LABELS } from "../../../constants/story";
 import { STORY_LENGTH_LABELS } from "../../../constants/casel";
 import { ROUTES } from "../../../constants/routes";
@@ -19,6 +22,7 @@ const statusOf = (story) => {
 function StudioPage() {
   const { data, isLoading, error } = useStories({ limit: 50 });
   const stories = data?.data ?? [];
+  const [shelfStory, setShelfStory] = useState(null);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -54,11 +58,8 @@ function StudioPage() {
         {stories.map((story) => {
           const status = statusOf(story);
           return (
-            <li key={story.id}>
-              <Link
-                to={ROUTES.PARENT.studioStory(story.id)}
-                className="card flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-mid"
-              >
+            <li key={story.id} className="card flex flex-wrap items-center gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-mid sm:flex-nowrap">
+              <Link to={ROUTES.PARENT.studioStory(story.id)} className="flex min-w-0 flex-1 items-center gap-4">
                 <StoryCover cover={coverOf(story)} title={story.title} size="sm" className="h-20 w-20 shrink-0 rounded-2xl" />
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -74,10 +75,18 @@ function StudioPage() {
                 </div>
                 <ChevronRight className="shrink-0 text-navy/40" />
               </Link>
+              {/* Chỉ truyện đã hoàn tất mới đưa lên giá được; hộp tự báo nếu giọng đọc chưa xong. */}
+              {story.reviewedAt && (
+                <Button variant="secondary" size="sm" icon={BookPlus} onClick={() => setShelfStory(story)} className="w-full shrink-0 sm:w-auto">
+                  Thêm vào giá sách
+                </Button>
+              )}
             </li>
           );
         })}
       </ul>
+
+      <ShelfDialog storyId={shelfStory?.id} title={shelfStory?.title} onClose={() => setShelfStory(null)} />
     </div>
   );
 }

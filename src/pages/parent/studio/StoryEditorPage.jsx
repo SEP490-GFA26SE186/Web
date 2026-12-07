@@ -212,7 +212,12 @@ function StoryEditorPage() {
     editor.review.mutate(undefined, {
       onSuccess: (updated) => {
         setGaps({});
-        toast.success(updated?.narration?.pending > 0 ? "Đã hoàn tất — đang tạo giọng đọc" : "Đã hoàn tất truyện");
+        toast.success(
+          updated?.narration?.pending > 0
+            ? "Đã hoàn tất — đang tạo giọng đọc, xong là thêm vào giá sách được"
+            : "Đã hoàn tất truyện — bấm \"Thêm vào giá sách\" để bé đọc",
+        );
+        navigate(ROUTES.PARENT.STUDIO);
       },
       onError: (err) => {
         const found = gapsByPath(err.errors ?? []);
