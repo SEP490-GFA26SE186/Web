@@ -78,7 +78,7 @@ function StudioPage() {
               {/* Chỉ truyện đã hoàn tất mới đưa lên giá được; hộp tự báo nếu giọng đọc chưa xong. */}
               {story.reviewedAt && (
                 <Button variant="secondary" size="sm" icon={BookPlus} onClick={() => setShelfStory(story)} className="w-full shrink-0 sm:w-auto">
-                  Thêm vào giá sách
+                  Thêm vào tủ sách
                 </Button>
               )}
             </li>
