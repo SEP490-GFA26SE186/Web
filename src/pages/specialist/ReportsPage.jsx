@@ -4,7 +4,7 @@ import { AlertTriangle, Flag, Loader2, PauseCircle, PenLine, X } from "lucide-re
 import StrikeModal from "../../components/specialist/StrikeModal";
 import { LISTING_STATUS, REPORT_CATEGORIES, REPORT_STATUS, REVIEW_TYPES, formatDateTime } from "../../constants/moderation";
 import { ROUTES } from "../../constants/routes";
-import { useDismissReport, useHideReview, useReportGroups, useSuspendListing } from "../../hooks/useSpecialist";
+import { useDismissReport, useHideReview, useReports, useSuspendListing } from "../../hooks/useSpecialist";
 import { toast } from "../../stores/toastStore";
 
 const TABS = [
@@ -121,10 +121,10 @@ function ReportGroup({ group, onStrike }) {
                 <button
                   type="button"
                   disabled={dismiss.isPending && dismiss.variables === r.id}
-                  onClick={() => dismiss.mutate(r.id, { onSuccess: () => toast.success("Đã bác báo cáo"), onError: (e) => toast.error(e.message) })}
+                  onClick={() => dismiss.mutate(r.id, { onSuccess: () => toast.success("Đã hủy báo cáo"), onError: (e) => toast.error(e.message) })}
                   className="rounded-full bg-white px-3 py-1 text-xs font-bold text-navy/70 hover:bg-outline disabled:opacity-60"
                 >
-                  Bác
+                  Hủy báo cáo
                 </button>
               )}
             </li>
@@ -140,7 +140,8 @@ function ReportGroup({ group, onStrike }) {
 function ReportsPage() {
   const [status, setStatus] = useState("open");
   const [strike, setStrike] = useState(null);
-  const { data: groups = [], isLoading, error } = useReportGroups(status);
+  const { data, isLoading, error } = useReports(status);
+  const groups = data?.groups ?? [];
 
   return (
     <div className="space-y-5">
@@ -150,7 +151,7 @@ function ReportsPage() {
         </p>
         <h1 className="text-3xl">Báo cáo vi phạm</h1>
         <p className="mt-1 max-w-2xl text-navy/70">
-          Đủ 3 phụ huynh khác nhau báo cáo một truyện trong 24 giờ thì hệ thống tự tạm gỡ. Vào xem lại truyện để <b>giữ</b> (bác các báo cáo) hoặc <b>gỡ hẳn</b> (tự cảnh cáo tác giả).
+          Đủ {data?.reportThreshold ?? 3} phụ huynh <b>đã mua</b> khác nhau báo cáo một truyện trong 24 giờ thì hệ thống tự tạm gỡ (báo cáo của người chưa mua vẫn hiện ở đây nhưng không tính vào ngưỡng). Vào xem lại truyện để <b>giữ</b> (bác các báo cáo) hoặc <b>gỡ hẳn</b> (tự cảnh cáo tác giả).
         </p>
       </div>
       <div className="flex flex-wrap gap-2" role="tablist">

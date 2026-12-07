@@ -15,8 +15,9 @@ function BlockForm({ flag, onDone }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
+        if (reason.trim().length < 5) return toast.error("Ghi lý do khoá (tối thiểu 5 ký tự)");
         block.mutate(
-          { userId: flag.userId, days, reason: reason.trim() || undefined },
+          { userId: flag.userId, days, reason: reason.trim() },
           { onSuccess: () => { toast.success(`Đã tạm khoá quyền dùng AI ${days} ngày`); onDone(); }, onError: (err) => toast.error(err.message) },
         );
       }}
@@ -31,7 +32,7 @@ function BlockForm({ flag, onDone }) {
         width="w-28"
         options={[1, 3, 7, 14, 30].map((d) => ({ value: d, label: `${d} ngày` }))}
       />
-      <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Lý do (ghi nhật ký)" aria-label="Lý do" className="min-w-48 flex-1 rounded-full border-[1.5px] border-outline px-4 py-1.5 text-sm" />
+      <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Lý do khoá (bắt buộc, ghi nhật ký)" required minLength={5} aria-label="Lý do" className="min-w-48 flex-1 rounded-full border-[1.5px] border-outline px-4 py-1.5 text-sm" />
       <button type="submit" disabled={block.isPending} className="inline-flex items-center gap-1 rounded-full bg-danger px-4 py-1.5 text-sm font-bold text-white disabled:opacity-60">
         {block.isPending ? <Loader2 size={14} className="animate-spin" /> : <Lock size={14} />} Khoá
       </button>
@@ -58,7 +59,7 @@ function AiFlagsPage() {
         </p>
         <h1 className="text-3xl">Cảnh báo AI</h1>
         <p className="mt-1 max-w-2xl text-navy/70">
-          Phụ huynh có nhiều lần yêu cầu AI viết nội dung bị chặn (từ khoá cấm, nội dung không phù hợp cho trẻ). Tạm khoá chỉ chặn AI viết truyện — phụ huynh vẫn đọc và tự viết được.
+          Phụ huynh có nhiều lần yêu cầu AI viết nội dung bị chặn (từ khoá cấm, nội dung không phù hợp cho trẻ). Tạm khoá chặn mọi tính năng AI (viết truyện, vẽ tranh, phân tích lời kể) — phụ huynh vẫn đọc và tự viết truyện được.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -70,7 +71,7 @@ function AiFlagsPage() {
         ))}
         <label className="flex items-center gap-2">
           có từ
-          <input type="number" min={1} max={100} value={min} onChange={(e) => setMin(Math.max(1, Number(e.target.value) || 1))} aria-label="Số lượt bị chặn tối thiểu" className="w-16 rounded-full border-[1.5px] border-outline px-3 py-1" />
+          <input type="number" min={1} max={100} value={min} onChange={(e) => setMin(Math.min(100, Math.max(1, Number(e.target.value) || 1)))} aria-label="Số lượt bị chặn tối thiểu" className="w-16 rounded-full border-[1.5px] border-outline px-3 py-1" />
           lượt bị chặn
         </label>
       </div>

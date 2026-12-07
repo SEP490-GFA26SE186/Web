@@ -54,7 +54,9 @@ export const decideReview = (reviewId, body) => call(api.post(`/moderation/submi
 // ---------------------------------------------------------------------------
 
 /** GET /moderation/reports?status → [{ listing, openReview, reports: [{ id, category, description, status, reporter, pageOrder, createdAt }] }] */
-export const getReportGroups = async (status = "open") => (await call(api.get("/moderation/reports", { params: { status } }))).groups;
+/** GET /moderation/reports → { reportThreshold, groups } */
+export const getReports = (status = "open") => call(api.get("/moderation/reports", { params: { status } }));
+export const getReportGroups = async (status = "open") => (await getReports(status)).groups;
 export const dismissReport = (reportId) => call(api.post(`/moderation/reports/${reportId}/dismiss`));
 
 /** GET /moderation/listings?status=suspended|archived */

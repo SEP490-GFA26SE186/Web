@@ -7,7 +7,7 @@ import {
   getAiFlags,
   getAudits,
   getSpecialistOverview,
-  getReportGroups,
+  getReports,
   getRestrictedListings,
   getStrikes,
   hideReview,
@@ -47,8 +47,8 @@ const useReviewMutation = (reviewId, fn) => {
     mutationFn: fn,
     onSuccess: (detail) => {
       queryClient.setQueryData(modKeys.review(reviewId), detail);
-      queryClient.invalidateQueries({ queryKey: modKeys.queue });
-      queryClient.invalidateQueries({ queryKey: modKeys.overview });
+      // Quyết định hậu kiểm đổi cả báo cáo, truyện tạm gỡ, cảnh cáo, kiểm tra ngẫu nhiên → làm mới cả nhóm.
+      queryClient.invalidateQueries({ queryKey: modKeys.all, predicate: (q) => q.queryKey[1] !== "review" });
     },
   });
 };
@@ -74,7 +74,8 @@ const useMonitoringMutation = (mutationFn) => {
   return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries({ queryKey: modKeys.all }) });
 };
 
-export const useReportGroups = (status) => useQuery({ queryKey: modKeys.reports(status), queryFn: () => getReportGroups(status) });
+/** → { reportThreshold, groups } */
+export const useReports = (status) => useQuery({ queryKey: modKeys.reports(status), queryFn: () => getReports(status) });
 export const useRestrictedListings = (status) => useQuery({ queryKey: modKeys.restricted(status), queryFn: () => getRestrictedListings(status) });
 export const useStrikes = (filter = {}) => useQuery({ queryKey: modKeys.strikes(filter), queryFn: () => getStrikes(filter) });
 export const useAudits = () => useQuery({ queryKey: modKeys.audits, queryFn: getAudits });
