@@ -23,10 +23,11 @@ const ACTION_LABELS = {
   "report.dismiss": "Bác báo cáo",
   "audit.schedule": "Chọn đợt kiểm tra ngẫu nhiên",
   "reconcile.fix_counters": "Tính lại bộ đếm truyện",
+  "scheduler.run": "Chạy chu kỳ hệ thống",
 };
 const PREFIX_LABELS = {
   all: "Tất cả", account: "Tài khoản", plan: "Gói", price_tier: "Bậc giá", setting: "Cấu hình", refund: "Hoàn tiền",
-  withdrawal: "Rút tiền", appeal: "Kháng nghị", strike: "Cảnh cáo", listing: "Truyện", report: "Báo cáo", audit: "Kiểm tra", reconcile: "Đối soát",
+  withdrawal: "Rút tiền", appeal: "Kháng nghị", strike: "Cảnh cáo", listing: "Truyện", report: "Báo cáo", audit: "Kiểm tra", reconcile: "Đối soát", scheduler: "Chu kỳ hệ thống",
 };
 const ROLE = { admin: "Admin", specialist: "Chuyên gia sư phạm", parent: "Phụ huynh" };
 

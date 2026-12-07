@@ -23,6 +23,11 @@ export const getAdminOverview = async () => {
 export const getFinanceSummary = (range = "30d") => call(api.get("/admin/finance/summary", { params: { range } }));
 export const getReconciliation = () => call(api.get("/admin/finance/reconciliation"));
 export const fixCounters = () => call(api.post("/admin/finance/reconciliation/fix-counters"));
+/** Chạy ngay một lượt tác vụ định kỳ (cron): đóng đơn quá hạn, mở khoá doanh thu, kiểm tra ngẫu nhiên. */
+/** { timeTravelEnabled, maxAdvanceDays } — máy chủ có cho tua thời gian không. */
+export const getSchedulerInfo = () => call(api.get("/admin/scheduler"));
+/** body: { forceAudit?, advanceDays? } → { ranAt, simulatedNow, advanceDays, ordersExpired, earningsReleased, auditsCreated, auditForced } */
+export const runScheduler = (body = {}) => call(api.post("/admin/scheduler/run", body));
 
 /** { role, status, search, page } → { accounts, pagination } */
 export const getAccounts = (params) =>
