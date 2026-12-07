@@ -23,6 +23,9 @@ const ACTION_LABELS = {
   "report.dismiss": "Bác báo cáo",
   "audit.schedule": "Chọn đợt kiểm tra ngẫu nhiên",
   "reconcile.fix_counters": "Tính lại bộ đếm truyện",
+  "withdrawal.mark_paid": "Xác nhận đã chuyển tiền rút",
+  "withdrawal.reject": "Từ chối yêu cầu rút tiền",
+  "review.hide": "Ẩn đánh giá",
   "scheduler.run": "Chạy chu kỳ hệ thống",
 };
 const PREFIX_LABELS = {
