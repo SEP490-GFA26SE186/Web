@@ -8,7 +8,7 @@ import { ShelfBody } from "./ShelfPanel";
 function ShelfDialog({ storyId, title, onClose }) {
   const { data: story, isLoading, error } = useStory(storyId);
   return (
-    <Modal open={!!storyId} onClose={onClose} title="Thêm vào giá sách" description={title}>
+    <Modal open={!!storyId} onClose={onClose} title="Thêm vào tủ sách" description={title}>
       {isLoading ? (
         <Loader2 size={20} className="animate-spin text-primary" />
       ) : error ? (

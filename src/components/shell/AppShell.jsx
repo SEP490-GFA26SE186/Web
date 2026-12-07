@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { ChevronRight, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import logo from "../../assets/logo.png";
 import InitialAvatar from "../common/InitialAvatar";
@@ -89,6 +89,13 @@ function AppShell({ brand, sections, user, topbarRight, extraTitles = {}, before
   // Breadcrumb: nhóm › mục menu (› trang con nếu có, vd. "Lượt duyệt").
   const crumbs = [...new Set([active?.section, active?.item.label, extra?.[1]].filter(Boolean))];
   const close = () => setMenuOpen(false);
+  const navType = useNavigationType();
+
+  // Sang trang mới (bấm link / navigate) → lên đầu trang; BrowserRouter không tự làm. Bấm Back (POP) thì để
+  // trình duyệt giữ vị trí cũ.
+  useEffect(() => {
+    if (navType !== "POP") window.scrollTo(0, 0);
+  }, [pathname, navType]);
 
   // Ngăn kéo trên điện thoại: Esc để đóng, khoá cuộn trang phía sau khi mở.
   useEffect(() => {
