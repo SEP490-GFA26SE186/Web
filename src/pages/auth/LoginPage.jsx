@@ -166,10 +166,6 @@ function LoginPage() {
             </div>
 
             <div className="flex items-center justify-between pt-1 text-sm">
-              <label className="flex cursor-pointer items-center gap-2 select-none">
-                <input type="checkbox" checked={form.remember} onChange={set("remember")} className="h-4 w-4 cursor-pointer accent-secondary" />
-                <span className="text-navy/70">Ghi nhớ</span>
-              </label>
               <button type="button" onClick={() => setForgotOpen(true)} className="font-semibold text-primary-dark hover:underline">
                 Quên mật khẩu?
               </button>
