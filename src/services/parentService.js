@@ -10,8 +10,9 @@ const call = async (request) => {
 };
 
 /**
- * GET /subscriptions/me → { isFallback, plan{ code, name, creditsPerMonth, maxChildren, maxCharacters, canSell, … },
- * status, periodEnd, usage{ childrenCount, charactersCount } }. Credit còn lại lấy từ GET /auth/me (wallet.creditBalance).
+ * GET /subscriptions/me → { tier: free|family, familyUnlockedAt, creditBalance,
+ * limits{ maxChildren, maxCharacters, canSell }, usage{ childrenCount, charactersCount } }.
+ * Tài khoản Gia đình = đã mua ít nhất một gói credit có phí (mở vĩnh viễn).
  */
 export const getSubscription = async () => (await call(api.get("/subscriptions/me"))).data;
 

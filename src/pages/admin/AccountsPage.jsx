@@ -117,7 +117,7 @@ function AccountsPage() {
               <tr>
                 <th className="px-5 py-3">Tài khoản</th>
                 <th>Vai trò</th>
-                <th>Gói / credit</th>
+                <th>Hạng / credit</th>
                 <th>Người bán</th>
                 <th>Đăng nhập gần nhất</th>
                 <th className="pr-5 text-right">Trạng thái</th>
@@ -131,7 +131,7 @@ function AccountsPage() {
                     <p className="text-xs text-navy/55">{u.email} • @{u.username}</p>
                   </td>
                   <td>{ROLE_LABEL[u.role]}</td>
-                  <td>{u.role === "parent" ? `${u.plan?.name ?? "—"} • ${u.creditBalance ?? 0} credit • ${u.childrenCount} bé` : "—"}</td>
+                  <td>{u.role === "parent" ? `${u.tier === "family" ? "Gia đình" : "Miễn phí"} • ${u.creditBalance ?? 0} credit • ${u.childrenCount} bé` : "—"}</td>
                   <td>{u.seller ? `${u.seller.displayName} (${u.seller.status})` : "—"}</td>
                   <td>{formatDateTime(u.lastLoginAt)}</td>
                   <td className="pr-5 text-right">

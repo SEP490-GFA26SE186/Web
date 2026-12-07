@@ -14,7 +14,7 @@ vi.mock("../../src/hooks/useBilling", () => ({
 const { default: BillingResultPage } = await import("../../src/pages/parent/billing/BillingResultPage");
 const { default: PurchaseResultPage } = await import("../../src/pages/parent/marketplace/PurchaseResultPage");
 
-const planOrder = (status) => ({ id: "o1", status, totalVnd: 49000, items: [{ plan: { name: "Gói Gia đình (tháng)" } }] });
+const planOrder = (status) => ({ id: "o1", status, totalVnd: 49000, items: [{ plan: { name: "Gói 20 credit" } }] });
 const storyOrder = (status) => ({ id: "o2", status, totalVnd: 70000, items: [{ listing: { id: "l1", title: "Bạn nhỏ đi học vẽ" } }] });
 
 beforeEach(() => {
@@ -30,17 +30,17 @@ describe("BillingResultPage (mua goi)", () => {
   });
 
   it.each([
-    ["paid", "Thanh toán thành công", /credit đã được cộng/],
+    ["paid", "Thanh toán thành công", /Credit của gói đã được cộng vào ví/],
     ["pending", "Đang chờ xác nhận thanh toán", /xác nhận trong ít phút/],
-    ["cancelled", "Đã huỷ thanh toán", /Gói hiện tại không thay đổi/],
-    ["expired", "Đơn đã hết hạn", /Gói hiện tại không thay đổi/],
-    ["failed", "Đơn đã hết hạn", /Gói hiện tại không thay đổi/],
+    ["cancelled", "Đã huỷ thanh toán", /số credit không thay đổi/],
+    ["expired", "Đơn đã hết hạn", /số credit không thay đổi/],
+    ["failed", "Đơn đã hết hạn", /số credit không thay đổi/],
   ])("don %s -> '%s'", (status, title, text) => {
     order = planOrder(status);
     renderPage(<BillingResultPage />, { route: "/parent/billing/result?orderId=o1&cancelled=1" });
     expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
     expect(screen.getByText(text)).toBeInTheDocument();
-    expect(screen.getByText(/Gói Gia đình \(tháng\) • 49\.000đ/)).toBeInTheDocument();
+    expect(screen.getByText(/Gói 20 credit • 49\.000đ/)).toBeInTheDocument();
   });
 
   it("URL co cancelled=1 nhung BE bao paid -> van la thanh cong (khong tin tham so URL)", () => {

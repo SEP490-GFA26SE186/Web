@@ -16,6 +16,6 @@ export default {
   },
   patterns: [
     // "You have reached the maximum limit of 2 child profiles for your current plan. Please upgrade to add more children."
-    [/maximum limit of (\d+) child profiles/, ([, max]) => `Gói hiện tại chỉ tạo được tối đa ${max} hồ sơ bé. Ba mẹ nâng cấp gói để thêm bé nhé`],
+    [/maximum limit of (\d+) child profiles/, ([, max]) => `Tài khoản hiện tại chỉ tạo được tối đa ${max} hồ sơ bé. Ba mẹ mua một gói credit để mở tài khoản Gia đình và thêm bé nhé`],
   ],
 };

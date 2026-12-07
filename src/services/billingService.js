@@ -9,7 +9,7 @@ const call = async (request) => {
   }
 };
 
-/** GET /plans → [{ id, code, name, durationMonths, priceVnd, creditsPerMonth, maxChildren, maxCharacters, canSell }] */
+/** GET /plans → [{ id, code, name, kind: free|pack, priceVnd, credits }]. FREE chỉ để hiển thị (quà đăng ký), gói `pack` mua một lần. */
 export const getPlans = async () => {
   const data = await call(api.get("/plans"));
   return Array.isArray(data) ? data : data.plans;

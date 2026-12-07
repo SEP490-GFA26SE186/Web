@@ -14,7 +14,11 @@ const AI_LABELS = {
 /** Một dòng sổ cái → câu dễ hiểu cho phụ huynh. */
 function describe(e) {
   const c = e.context;
-  if (e.entryType === "credit_grant") return c?.planName ? `Cấp credit tháng — ${c.planName}` : "Cấp credit";
+  if (e.entryType === "credit_grant") {
+    if (c?.kind === "welcome") return "Quà tặng khi đăng ký";
+    if (c?.kind === "pack") return c.planName ? `Mua ${c.planName}` : "Mua gói credit";
+    return c?.planName ? `Cấp credit tháng — ${c.planName}` : "Cấp credit"; // kỳ gói tháng / năm cũ (trước 2026-12-07)
+  }
   if (e.entryType === "credit_expire") return "Credit tháng cũ hết hạn";
   const what = c?.kind === "ai" ? AI_LABELS[c.requestType] ?? "Dùng AI" : "Dùng AI";
   const target = c?.storyTitle ? ` “${c.storyTitle}”` : c?.characterName ? ` — ${c.characterName}` : "";
@@ -23,7 +27,7 @@ function describe(e) {
   return what;
 }
 
-// Lịch sử credit (sổ cái): cấp theo gói, dùng cho AI, hoàn lại khi AI lỗi, hết hạn cuối tháng.
+// Lịch sử credit (sổ cái): quà đăng ký, mua gói credit, dùng cho AI, hoàn lại khi AI lỗi (+ dòng cấp / hết hạn theo tháng của gói cũ).
 function CreditHistory() {
   const [page, setPage] = useState(1);
   const { data, isLoading, isFetching } = useQuery({

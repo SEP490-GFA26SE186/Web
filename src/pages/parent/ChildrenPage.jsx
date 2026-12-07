@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Leaf, PlusCircle } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Leaf, Lock, PlusCircle } from "lucide-react";
 import CharacterCard from "../../components/parent/children/CharacterCard";
 import { ActiveChildCard, AddChildCard, OtherChildCard } from "../../components/parent/children/ChildCards";
 import ChildFormModal from "../../components/parent/children/ChildFormModal";
@@ -11,6 +12,23 @@ import { useCreateChild, useDeleteChild, useSelectedChild, useUpdateChild } from
 import useParentStore from "../../stores/parentStore";
 import { toast as notify } from "../../stores/toastStore";
 import { ConfirmDialog } from "../../components/ui";
+import { ROUTES } from "../../constants/routes";
+import { useSubscription } from "../../hooks/useParent";
+
+/** Đã đủ số bé theo hạng tài khoản (GET /subscriptions/me → limits.maxChildren). */
+function ChildLimitCard({ max, free }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-outline p-6 text-center text-sm text-navy/65">
+      <Lock size={22} className="text-navy/45" />
+      <p className="font-semibold text-navy/80">Tài khoản đã có tối đa {max} hồ sơ bé</p>
+      {free && (
+        <p>
+          <Link to={ROUTES.PARENT.BILLING} className="font-bold text-primary hover:underline">Mua một gói credit</Link> để mở tài khoản Gia đình và thêm bé.
+        </p>
+      )}
+    </div>
+  );
+}
 
 function ChildrenPage() {
   const setSelectedChildId = useParentStore((s) => s.setSelectedChildId);
@@ -23,6 +41,9 @@ function ChildrenPage() {
   const deleteChild = useDeleteChild();
 
   const others = children.filter((c) => c.id !== active?.id);
+  const { data: sub } = useSubscription();
+  const maxChildren = sub?.limits?.maxChildren;
+  const full = maxChildren != null && children.length >= maxChildren;
 
   const openModal = (type) => {
     createChild.reset();
@@ -68,10 +89,15 @@ function ChildrenPage() {
           </p>
           <h1 className="text-3xl">Bé nhà mình</h1>
           <p className="mt-1 max-w-2xl text-navy/70">
-            Quản lý hồ sơ từng bé, nhân vật đại diện trong truyện và giới hạn thời gian dùng Chế độ Trẻ Em.
+            Quản lý hồ sơ từng bé, giọng đọc, nhân vật đại diện trong truyện và mã PIN thoát Chế độ Trẻ Em.
           </p>
         </div>
-        <button onClick={() => openModal("create")} className="btn-primary shrink-0 self-start whitespace-nowrap shadow-glow md:self-auto">
+        <button
+          onClick={() => openModal("create")}
+          disabled={full}
+          title={full ? `Tài khoản đã có tối đa ${maxChildren} hồ sơ bé` : undefined}
+          className="btn-primary shrink-0 self-start whitespace-nowrap shadow-glow disabled:opacity-50 disabled:shadow-none md:self-auto"
+        >
           <PlusCircle size={20} /> Thêm hồ sơ bé mới
         </button>
       </div>
@@ -107,7 +133,7 @@ function ChildrenPage() {
                   }}
                 />
               ))}
-              {others.length === 0 && <AddChildCard onClick={() => openModal("create")} />}
+              {full ? <ChildLimitCard max={maxChildren} free={sub?.tier === "free"} /> : <AddChildCard onClick={() => openModal("create")} />}
             </div>
           </section>
 

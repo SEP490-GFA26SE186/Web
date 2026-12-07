@@ -17,8 +17,8 @@ const SECTIONS = [
     body: [
       [
         "Credit dùng cho các lần AI viết truyện; số credit cho mỗi lần do hệ thống công bố trước khi bắt đầu. Lần viết lỗi được hoàn credit.",
-        "Mỗi gói cấp credit theo từng tháng. Credit chưa dùng hết hạn khi sang tháng mới, không quy đổi thành tiền và không mua lẻ.",
-        "Gói trả trước, gia hạn thủ công; đổi gói giữa kỳ thì kỳ mới bắt đầu ngay và credit còn lại được giữ một lần.",
+        "Tài khoản mới được tặng credit một lần khi đăng ký. Credit mua thêm theo gói, cộng dồn, không hết hạn và không quy đổi thành tiền.",
+        "Gói credit đã mua không huỷ và không hoàn tiền. Lần mua gói có phí đầu tiên mở tài khoản Gia đình vĩnh viễn (thêm bé, thêm nhân vật, được đăng bán truyện).",
         "Thanh toán bằng chuyển khoản ngân hàng hoặc quét mã VietQR. Truyện tự viết không tốn credit.",
       ],
     ],
@@ -41,8 +41,8 @@ const SECTIONS = [
     title: "Đăng bán trên Chợ truyện",
     body: [
       [
-        "Cần gói có quyền bán (gói Gia đình) và hồ sơ người bán được kiểm duyệt viên duyệt.",
-        "Bản đăng bán dùng tên chung thay cho tên thật của gia đình. Kiểm duyệt viên đọc 100% số trang theo checklist sư phạm trước khi truyện lên Chợ; truyện có giọng đọc chỉ được duyệt khi giọng đọc đã tạo xong.",
+        "Cần tài khoản Gia đình (đã mua ít nhất một gói credit) và hồ sơ người bán được chuyên gia sư phạm duyệt.",
+        "Bản đăng bán dùng tên chung thay cho tên thật của gia đình. Chuyên gia sư phạm đọc 100% số trang theo checklist sư phạm trước khi truyện lên Chợ; truyện có giọng đọc chỉ được duyệt khi giọng đọc đã tạo xong.",
         `Người bán nhận ${N.sellerSharePercent}% giá niêm yết của mỗi lượt bán. Doanh thu được giữ ${N.earningHoldDays} ngày (để xử lý hoàn tiền) rồi mới rút được; mức rút tối thiểu ${vnd(N.minWithdrawalVnd)}. Quản trị viên chuyển khoản số tiền rút về tài khoản ngân hàng người bán đã khai.`,
         "Giá chọn theo các bậc giá do nền tảng quy định.",
       ],
@@ -60,7 +60,7 @@ const SECTIONS = [
     title: "Đánh giá và báo cáo",
     body: [
       "Chỉ ba mẹ đã mua truyện và có bé đã đọc hết truyện mới đánh giá được. Đánh giá vi phạm quy định cộng đồng có thể bị ẩn.",
-      `Ba mẹ có thể báo cáo truyện hoặc đánh giá không phù hợp. Khi đủ ${N.reportThreshold} phụ huynh khác nhau báo cáo một truyện trong 24 giờ, truyện tự tạm gỡ để kiểm duyệt viên xem lại.`,
+      `Ba mẹ có thể báo cáo truyện hoặc đánh giá không phù hợp. Khi đủ ${N.reportThreshold} phụ huynh khác nhau báo cáo một truyện trong 24 giờ, truyện tự tạm gỡ để chuyên gia sư phạm xem lại.`,
     ],
   },
   {

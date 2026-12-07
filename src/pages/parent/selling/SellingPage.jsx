@@ -113,11 +113,11 @@ function SellingPage() {
       <section className="card space-y-4 p-6">
         {!me?.planCanSell && status !== "approved" ? (
           <p className="text-navy/70">
-            Gói hiện tại chưa cho phép đăng bán.{" "}
+            Đăng bán truyện dành cho tài khoản Gia đình.{" "}
             <Link to={ROUTES.PARENT.BILLING} className="font-bold text-primary hover:underline">
-              Nâng cấp gói Gia đình
+              Mua một gói credit
             </Link>{" "}
-            để mở tính năng này.
+            để mở tài khoản Gia đình (vĩnh viễn) và tính năng này.
           </p>
         ) : editingProfile && (status === "approved" || status === "pending") ? (
           <>

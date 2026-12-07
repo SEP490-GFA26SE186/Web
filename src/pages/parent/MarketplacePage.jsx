@@ -56,6 +56,8 @@ function MarketplacePage() {
     setFilters((f) => ({ ...f, [key]: value }));
     setPage(1);
   };
+  // Có đang lọc / tìm không (sắp xếp không tính): quyết định câu báo khi danh sách trống
+  const filtering = search.trim() !== "" || Object.entries(filters).some(([k, v]) => k !== "sort" && v !== DEFAULT_FILTERS[k]);
   const resetAll = () => {
     setSearch("");
     setFilters(DEFAULT_FILTERS);
@@ -143,10 +145,19 @@ function MarketplacePage() {
         ) : data.items.length === 0 ? (
           <div className="card flex flex-col items-center gap-2 p-10 text-center">
             <SearchX size={36} className="text-primary" />
-            <p className="font-display font-bold">Chưa có truyện phù hợp với bộ lọc</p>
-            <button onClick={resetAll} className="btn-ghost mt-2 py-2 text-sm">
-              Xóa bộ lọc
-            </button>
+            {filtering ? (
+              <>
+                <p className="font-display font-bold">Chưa có truyện phù hợp với bộ lọc</p>
+                <button onClick={resetAll} className="btn-ghost mt-2 py-2 text-sm">
+                  Xóa bộ lọc
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="font-display font-bold">Chợ truyện chưa có truyện nào đang bán</p>
+                <p className="text-sm text-navy/60">Truyện các gia đình đăng bán sẽ hiện ở đây sau khi chuyên gia sư phạm duyệt.</p>
+              </>
+            )}
           </div>
         ) : (
           <div className={`grid grid-cols-1 gap-5 transition-opacity md:grid-cols-2 xl:grid-cols-4 ${isFetching ? "opacity-60" : ""}`}>

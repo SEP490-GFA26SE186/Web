@@ -87,7 +87,7 @@ function FamilyCharactersPage() {
   const [editing, setEditing] = useState(null); // null | "new" | character
   const [deleting, setDeleting] = useState(null);
   const remove = useCharacterMutation(deleteCharacter);
-  const limit = sub?.plan?.maxCharacters;
+  const limit = sub?.limits?.maxCharacters;
   const full = limit != null && characters.length >= limit;
 
   return (
@@ -104,19 +104,24 @@ function FamilyCharactersPage() {
         </div>
         <div className="flex shrink-0 items-center gap-3 self-start md:self-auto">
           {limit != null && (
-            <span className="rounded-full bg-surface px-3 py-1.5 text-sm font-bold whitespace-nowrap text-navy/65" title="Số nhân vật / giới hạn của gói">
+            <span className="rounded-full bg-surface px-3 py-1.5 text-sm font-bold whitespace-nowrap text-navy/65" title="Số nhân vật / giới hạn của tài khoản">
               {characters.length}/{limit} nhân vật
             </span>
           )}
-          <button type="button" onClick={() => setEditing("new")} disabled={full} title={full ? "Đã đủ số nhân vật của gói" : undefined} className="btn-primary whitespace-nowrap disabled:opacity-50">
+          <button type="button" onClick={() => setEditing("new")} disabled={full} title={full ? "Đã đủ số nhân vật của tài khoản" : undefined} className="btn-primary whitespace-nowrap disabled:opacity-50">
             <Plus size={18} /> Thêm nhân vật
           </button>
         </div>
       </div>
       {full && (
         <p className="rounded-card bg-primary-tint p-3 text-sm text-primary-dark">
-          Gói hiện tại cho tối đa {limit} nhân vật. Xoá bớt nhân vật không dùng hoặc{" "}
-          <Link to={ROUTES.PARENT.BILLING} className="font-bold underline">nâng cấp gói</Link>.
+          Tài khoản cho tối đa {limit} nhân vật. Xoá bớt nhân vật không dùng
+          {sub?.tier === "free" && (
+            <>
+              {" "}hoặc <Link to={ROUTES.PARENT.BILLING} className="font-bold underline">mua một gói credit</Link> để mở tài khoản Gia đình
+            </>
+          )}
+          .
         </p>
       )}
 

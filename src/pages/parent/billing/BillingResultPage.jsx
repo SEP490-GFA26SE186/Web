@@ -8,7 +8,7 @@ const VIEWS = {
   paid: {
     icon: <CheckCircle2 size={48} className="text-secondary" />,
     title: "Thanh toán thành công",
-    text: "Gói mới đã được kích hoạt và credit đã được cộng vào ví.",
+    text: "Credit của gói đã được cộng vào ví. Lần mua gói đầu tiên mở tài khoản Gia đình.",
   },
   pending: {
     icon: <Clock size={48} className="text-primary" />,
@@ -18,12 +18,12 @@ const VIEWS = {
   cancelled: {
     icon: <XCircle size={48} className="text-danger" />,
     title: "Đã huỷ thanh toán",
-    text: "Gói hiện tại không thay đổi. Ba mẹ có thể thử lại bất cứ lúc nào.",
+    text: "Chưa trừ tiền, số credit không thay đổi. Ba mẹ có thể thử lại bất cứ lúc nào.",
   },
   closed: {
     icon: <XCircle size={48} className="text-danger" />,
     title: "Đơn đã hết hạn",
-    text: "Gói hiện tại không thay đổi. Ba mẹ có thể thử lại bất cứ lúc nào.",
+    text: "Chưa trừ tiền, số credit không thay đổi. Ba mẹ có thể thử lại bất cứ lúc nào.",
   },
 };
 
@@ -50,7 +50,7 @@ function BillingResultPage() {
         </>
       )}
       <Link to={ROUTES.PARENT.BILLING} className="btn-primary justify-center">
-        Về trang Gói dịch vụ
+        Về trang Gói credit
       </Link>
     </div>
   );

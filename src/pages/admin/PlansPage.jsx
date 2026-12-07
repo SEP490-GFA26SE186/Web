@@ -7,31 +7,23 @@ import { LoadState, PageHeader } from "../../components/admin/AdminUi";
 import { fieldClass, money } from "../../components/admin/adminFormat";
 import { useAdminPlans, useCreatePlan, useUpdatePlan } from "../../hooks/useAdmin";
 import { toast } from "../../stores/toastStore";
-import { Select } from "../../components/ui";
 
-const NUMBER_FIELDS = [
-  ["priceVnd", "Giá (đ)"],
-  ["creditsPerMonth", "Credit mỗi tháng"],
-  ["maxChildren", "Số bé tối đa"],
-  ["maxCharacters", "Số nhân vật tối đa"],
-];
-
+// Gói credit (BE 2026-12-07): mua một lần, credit không hết hạn. Gói FREE = số credit tặng khi đăng ký (một lần),
+// giá luôn 0đ, không tắt được. Giới hạn số bé / nhân vật theo hạng tài khoản nằm ở cài đặt nhóm `account`.
 function PlanModal({ plan, onClose }) {
   const isNew = !plan;
-  const [form, setForm] = useState(
-    plan ?? { code: "", name: "", durationMonths: 1, priceVnd: 0, creditsPerMonth: 10, maxChildren: 1, maxCharacters: 5, canSell: false, isActive: true },
-  );
+  const isFree = plan?.code === "FREE";
+  const [form, setForm] = useState(plan ?? { code: "", name: "", priceVnd: 49000, credits: 20, isActive: true });
   const create = useCreatePlan();
   const update = useUpdatePlan();
   const pending = create.isPending || update.isPending;
   const set = (k, numeric) => (e) => setForm((f) => ({ ...f, [k]: numeric ? Number(e.target.value) : e.target.value }));
-  const isFree = plan?.code === "FREE";
 
   const submit = (e) => {
     e.preventDefault();
-    const body = { name: form.name, priceVnd: form.priceVnd, creditsPerMonth: form.creditsPerMonth, maxChildren: form.maxChildren, maxCharacters: form.maxCharacters, canSell: form.canSell, isActive: form.isActive };
+    const body = { name: form.name, credits: form.credits, ...(!isFree && { priceVnd: form.priceVnd, isActive: form.isActive }) };
     const opts = { onSuccess: () => { toast.success(isNew ? "Đã tạo gói" : "Đã lưu gói"); onClose(); }, onError: (err) => toast.error(err.message) };
-    if (isNew) create.mutate({ ...body, code: form.code, durationMonths: form.durationMonths }, opts);
+    if (isNew) create.mutate({ ...body, code: form.code }, opts);
     else update.mutate({ id: plan.id, ...body }, opts);
   };
 
@@ -39,8 +31,12 @@ function PlanModal({ plan, onClose }) {
     <Modal
       open
       onClose={onClose}
-      title={isNew ? "Thêm gói" : `Sửa gói ${plan.name}`}
-      description="Giá và credit mới áp dụng cho lần mua sau; đơn cũ giữ nguyên giá đã trả, kỳ đang chạy nhận credit theo gói mới từ tháng kế tiếp."
+      title={isNew ? "Thêm gói credit" : `Sửa gói ${plan.name}`}
+      description={
+        isFree
+          ? "Số credit tặng một lần cho tài khoản đăng ký sau khi lưu; tài khoản cũ giữ nguyên."
+          : "Giá và số credit mới áp dụng cho lần mua sau; đơn cũ giữ nguyên giá đã trả và credit đã nhận."
+      }
       footer={
         <>
           <button type="button" onClick={onClose} className="rounded-full bg-surface px-5 py-2.5 text-sm font-semibold hover:bg-outline">Hủy</button>
@@ -52,53 +48,79 @@ function PlanModal({ plan, onClose }) {
     >
       <form id="plan-form" onSubmit={submit} className="space-y-3">
         {isNew && (
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="mb-1 block text-sm font-semibold">Mã gói</span>
-              <input required value={form.code} onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))} placeholder="Nhập mã gói (chữ in hoa, không dấu)" className={fieldClass} />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-sm font-semibold">Thời hạn</span>
-              <Select
-                value={form.durationMonths}
-                onChange={(v) => setForm((f) => ({ ...f, durationMonths: v }))}
-                options={[
-                  { value: 1, label: "1 tháng" },
-                  { value: 12, label: "12 tháng" },
-                ]}
-              />
-            </label>
-          </div>
+          <label className="block">
+            <span className="mb-1 block text-sm font-semibold">Mã gói</span>
+            <input required value={form.code} onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))} placeholder="Nhập mã gói (chữ in hoa, không dấu)" className={fieldClass} />
+          </label>
         )}
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">Tên gói</span>
           <input required minLength={2} value={form.name} onChange={set("name")} className={fieldClass} />
         </label>
         <div className="grid grid-cols-2 gap-3">
-          {NUMBER_FIELDS.map(([k, label]) => (
-            <label key={k} className="block">
-              <span className="mb-1 block text-sm font-semibold">{label}</span>
-              <input type="number" min={k === "priceVnd" || k === "creditsPerMonth" ? 0 : 1} value={form[k]} onChange={set(k, true)} disabled={isFree && k === "priceVnd"} className={`${fieldClass} disabled:bg-surface`} />
-            </label>
-          ))}
+          <label className="block">
+            <span className="mb-1 block text-sm font-semibold">Giá (đ)</span>
+            <input type="number" min={0} value={form.priceVnd} onChange={set("priceVnd", true)} disabled={isFree} className={`${fieldClass} disabled:bg-surface`} />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-sm font-semibold">{isFree ? "Credit tặng khi đăng ký" : "Số credit"}</span>
+            <input type="number" min={1} value={form.credits} onChange={set("credits", true)} className={fieldClass} />
+          </label>
         </div>
-        <div className="flex flex-wrap gap-6 rounded-2xl bg-surface px-4 py-3 text-sm font-semibold">
-          <span className="flex items-center gap-2">Được bán truyện <Switch checked={form.canSell} onChange={(canSell) => setForm((f) => ({ ...f, canSell }))} label="Được bán truyện" /></span>
-          <span className="flex items-center gap-2">Đang mở bán <Switch checked={form.isActive} disabled={isFree} onChange={(isActive) => setForm((f) => ({ ...f, isActive }))} label="Đang mở bán" /></span>
-        </div>
+        {!isFree && (
+          <div className="flex flex-wrap gap-6 rounded-2xl bg-surface px-4 py-3 text-sm font-semibold">
+            <span className="flex items-center gap-2">Đang mở bán <Switch checked={form.isActive} onChange={(isActive) => setForm((f) => ({ ...f, isActive }))} label="Đang mở bán" /></span>
+          </div>
+        )}
       </form>
     </Modal>
   );
 }
 
-// Gói & định giá: gói (giá, credit, giới hạn), cấu hình chợ truyện + giám sát. Giá truyện do người bán tự đặt.
+// Gói tháng / năm trước khi đổi sang gói credit (BE migration 20261207000000_credit_packs đã tắt, giữ dòng vì
+// order_items / subscriptions cũ trỏ tới). Không hiện trên UI quản lý gói.
+const LEGACY_PLAN_CODES = ["FAMILY_MONTH", "FAMILY_YEAR"];
+
+function PlanTable({ plans, onEdit, muted = false }) {
+  return (
+    <table className={`w-full min-w-[640px] text-sm ${muted ? "text-navy/55" : ""}`}>
+      <thead className="border-b border-outline text-left text-xs text-navy/60">
+        <tr><th className="px-5 py-3">Gói</th><th>Giá</th><th>Credit</th><th>Đã bán</th><th className="pr-5" /></tr>
+      </thead>
+      <tbody className="divide-y divide-outline">
+        {plans.map((p) => (
+          <tr key={p.id}>
+            <td className="px-5 py-3">
+              <p className="font-bold">{p.name}</p>
+              <p className="text-xs text-navy/55">{p.code} • {p.kind === "free" ? "quà đăng ký (tặng một lần)" : muted ? "ngừng bán" : "gói credit"}</p>
+            </td>
+            <td>{p.kind === "free" ? "—" : money(p.priceVnd)}</td>
+            <td>{p.credits}</td>
+            <td>{p.kind === "free" ? "—" : p.sold}</td>
+            <td className="pr-5 text-right">
+              <button type="button" onClick={() => onEdit(p)} className="rounded-full p-2 text-navy/60 hover:bg-surface" aria-label={`Sửa gói ${p.name}`}>
+                <Pencil size={16} />
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// Gói & định giá: gói credit (giá, số credit), quyền theo hạng tài khoản, cấu hình chợ truyện + giám sát.
 function PlansPage() {
   const { data: plans = [], isLoading, error } = useAdminPlans();
   const [editing, setEditing] = useState(null); // null | "new" | plan
+  // Gói tháng / năm cũ ẩn hẳn; gói credit Admin tự tắt gom xuống dưới để bật lại được. Gói FREE luôn bật.
+  const shown = plans.filter((p) => !LEGACY_PLAN_CODES.includes(p.code));
+  const active = shown.filter((p) => p.isActive);
+  const stopped = shown.filter((p) => !p.isActive);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Gói & định giá" description="Gói cấp credit mỗi tháng (không bán credit lẻ). Thay đổi chỉ áp dụng cho giao dịch mới.">
+      <PageHeader title="Gói & định giá" description="Gói credit mua một lần, credit không hết hạn. Mua gói có phí lần đầu mở tài khoản Gia đình vĩnh viễn. Thay đổi chỉ áp dụng cho giao dịch mới.">
         <button type="button" onClick={() => setEditing("new")} className="btn-primary">
           <Plus size={18} /> Thêm gói
         </button>
@@ -106,35 +128,25 @@ function PlansPage() {
 
       <section className="card overflow-x-auto">
         <LoadState isLoading={isLoading} error={error} empty={!plans.length} />
-        {plans.length > 0 && (
-          <table className="w-full min-w-[720px] text-sm">
-            <thead className="border-b border-outline text-left text-xs text-navy/60">
-              <tr><th className="px-5 py-3">Gói</th><th>Giá</th><th>Credit / tháng</th><th>Bé / nhân vật</th><th>Bán truyện</th><th>Đang dùng</th><th className="pr-5" /></tr>
-            </thead>
-            <tbody className="divide-y divide-outline">
-              {plans.map((p) => (
-                <tr key={p.id} className={p.isActive ? "" : "text-navy/45"}>
-                  <td className="px-5 py-3">
-                    <p className="font-bold">{p.name} {!p.isActive && <span className="ml-1 rounded-full bg-outline px-2 py-0.5 text-xs">Đã tắt</span>}</p>
-                    <p className="text-xs text-navy/55">{p.code} • {p.durationMonths === 12 ? "gói năm" : "gói tháng"}</p>
-                  </td>
-                  <td>{money(p.priceVnd)}</td>
-                  <td>{p.creditsPerMonth}</td>
-                  <td>{p.maxChildren} / {p.maxCharacters}</td>
-                  <td>{p.canSell ? "Có" : "—"}</td>
-                  <td>{p.activeSubscribers}</td>
-                  <td className="pr-5 text-right">
-                    <button type="button" onClick={() => setEditing(p)} className="rounded-full p-2 text-navy/60 hover:bg-surface" aria-label={`Sửa gói ${p.name}`}>
-                      <Pencil size={16} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {active.length > 0 && <PlanTable plans={active} onEdit={setEditing} />}
+        {stopped.length > 0 && (
+          <details className="border-t border-outline">
+            <summary className="cursor-pointer px-5 py-3 text-sm font-semibold text-navy/60 hover:text-navy">
+              Gói đã ngừng bán ({stopped.length})
+            </summary>
+            <p className="px-5 pb-2 text-xs text-navy/55">
+              Gói đã tắt không hiện cho phụ huynh. Bật lại “Đang mở bán” nếu muốn bán tiếp.
+            </p>
+            <PlanTable plans={stopped} onEdit={setEditing} muted />
+          </details>
         )}
       </section>
 
+      <section className="card space-y-3 p-5">
+        <h2 className="text-lg">Quyền tài khoản</h2>
+        <p className="text-sm text-navy/60">Tài khoản Gia đình = đã mua ít nhất một gói credit có phí (mở vĩnh viễn, kèm quyền đăng bán).</p>
+        <SettingsGroup group="account" />
+      </section>
       <section className="card space-y-3 p-5">
         <h2 className="text-lg">Chợ truyện & hoàn tiền</h2>
         <SettingsGroup group="market" />

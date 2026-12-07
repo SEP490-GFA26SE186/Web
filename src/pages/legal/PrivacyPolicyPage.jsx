@@ -20,7 +20,7 @@ const SECTIONS = [
         "Hoạt động đọc của bé: lượt đọc, trang đang đọc, câu trả lời ở các điểm dừng — dùng để tính Báo cáo EQ.",
         "Giao dịch: gói đã mua, đơn hàng, trạng thái thanh toán do đối tác thanh toán gửi về (kể cả thông tin tài khoản người chuyển khoản, chỉ dùng khi cần hoàn tiền).",
         "Người bán: biệt danh công khai, giới thiệu, tài khoản ngân hàng nhận tiền — số tài khoản được mã hoá (AES-256-GCM) khi lưu và chỉ hiện dạng che.",
-        "Báo cáo vi phạm, đánh giá truyện, và nhật ký thao tác của kiểm duyệt viên / quản trị viên.",
+        "Báo cáo vi phạm, đánh giá truyện, và nhật ký thao tác của chuyên gia sư phạm / quản trị viên.",
       ],
     ],
   },
@@ -41,7 +41,7 @@ const SECTIONS = [
     body: [
       "Khi ba mẹ nhờ AI viết truyện, tên của bé và người thân được thay bằng mã (ví dụ {NV1}) trước khi gửi đi; mô tả nhân vật cũng được lọc tên. Hệ thống kiểm tra lại và từ chối gửi nếu còn sót tên thật.",
       "Tên thật chỉ được ghép lại trên máy chủ của chúng tôi: khi hiển thị cho gia đình và khi đọc giọng kể truyện. Giọng đọc được tạo trên máy chủ của hệ thống, không gửi cho dịch vụ giọng đọc bên ngoài.",
-      "Chữ do AI viết đi qua bộ lọc từ khoá do kiểm duyệt viên quản lý, và chỉ đến với bé sau khi ba mẹ xem lại và bấm hoàn tất.",
+      "Chữ do AI viết đi qua bộ lọc từ khoá do chuyên gia sư phạm quản lý, và chỉ đến với bé sau khi ba mẹ xem lại và bấm hoàn tất.",
     ],
   },
   {

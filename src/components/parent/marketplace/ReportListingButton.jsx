@@ -8,7 +8,7 @@ import { toast } from "../../../stores/toastStore";
 
 /**
  * Phụ huynh báo cáo truyện đang bán (mỗi người một lần / truyện). Đủ nhiều phụ huynh báo cáo thì truyện tự
- * tạm gỡ chờ kiểm duyệt viên xem lại.
+ * tạm gỡ chờ chuyên gia sư phạm xem lại.
  */
 function ReportListingButton({ listingId }) {
   const [open, setOpen] = useState(false);
@@ -24,7 +24,7 @@ function ReportListingButton({ listingId }) {
       { category, description: description.trim() || undefined },
       {
         onSuccess: () => {
-          toast.success("Cảm ơn ba mẹ! Kiểm duyệt viên sẽ xem lại truyện này.");
+          toast.success("Cảm ơn ba mẹ! Chuyên gia sư phạm sẽ xem lại truyện này.");
           setSent(true);
           setOpen(false);
         },
