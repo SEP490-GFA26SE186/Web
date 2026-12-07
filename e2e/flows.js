@@ -3,8 +3,8 @@ import { execFileSync } from "node:child_process";
 import { Api, DEMO, uid, waitFor } from "./fixtures.js";
 import { E2E, beEnv, payosUrl } from "./stack/config.mjs";
 
-/** Mua goi qua payOS gia (checkout + webhook PAID co chu ky), tra don. */
-export async function buyPlan(api, code = "FAMILY_MONTH") {
+/** Mua goi credit qua payOS gia (checkout + webhook PAID co chu ky), tra don. Lan dau -> tai khoan Gia dinh. */
+export async function buyPlan(api, code = "CREDIT_20") {
   const { plans } = await api.must("GET", "/plans");
   const plan = plans.find((p) => p.code === code);
   const { order } = await api.must("POST", "/payments/plans/checkout", { planId: plan.id });
@@ -14,8 +14,8 @@ export async function buyPlan(api, code = "FAMILY_MONTH") {
 }
 
 /**
- * Phu huynh moi: goi Gia dinh (20 credit, duoc ban), mot be + nhan vat dai dien cua be.
- * opts.plan=false -> giu goi Mien phi. Tra { api, child, character }.
+ * Phu huynh moi: mua Goi 20 credit (3 qua dang ky + 20 = 23 credit, tai khoan Gia dinh -> duoc ban), mot be + nhan vat
+ * dai dien cua be. opts.plan=false -> tai khoan Mien phi (3 credit qua dang ky). Tra { api, child, character }.
  */
 export async function freshParent({ plan = true, childName = "Na", prefix = "ph" } = {}) {
   const api = await Api.registerParent(prefix);

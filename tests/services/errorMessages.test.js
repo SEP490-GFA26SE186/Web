@@ -79,7 +79,7 @@ describe("translateErrorMessage", () => {
     expect(translateErrorMessage("Child profile not found")).toBe("Không tìm thấy hồ sơ bé");
     expect(
       translateErrorMessage("You have reached the maximum limit of 2 child profiles for your current plan. Please upgrade to add more children."),
-    ).toBe("Gói hiện tại chỉ tạo được tối đa 2 hồ sơ bé. Ba mẹ nâng cấp gói để thêm bé nhé");
+    ).toBe("Tài khoản hiện tại chỉ tạo được tối đa 2 hồ sơ bé. Ba mẹ mua một gói credit để mở tài khoản Gia đình và thêm bé nhé");
   });
 
   it("lỗi validate form hồ sơ bé", () => {

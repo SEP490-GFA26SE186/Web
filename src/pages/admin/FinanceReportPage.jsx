@@ -10,7 +10,7 @@ import { formatNumber } from "../../utils/format";
 function Revenue({ d }) {
   const r = d.revenue;
   const rows = [
-    ["Doanh thu gói", r.planRevenue, "Nền tảng giữ 100%"],
+    ["Doanh thu gói credit", r.planRevenue, "Nền tảng giữ 100%"],
     ["Doanh thu truyện (giá bán)", r.listingGross, "Khách trả cho truyện ở Chợ"],
     ["− Phần người bán", -r.sellerPayable, "Chốt theo tỉ lệ lúc mua"],
     ["= Hoa hồng nền tảng", r.commission, ""],
@@ -101,7 +101,7 @@ function FinanceReportPage() {
   const { data, isLoading, isFetching, error } = useFinanceSummary(range);
   return (
     <div className="space-y-6">
-      <PageHeader title="Báo cáo doanh thu" description="Doanh thu gói và chợ truyện theo ngày; hoàn tiền đã trừ. Cuối trang: đối soát sổ cái.">
+      <PageHeader title="Báo cáo doanh thu" description="Doanh thu gói credit và chợ truyện theo ngày; hoàn tiền đã trừ. Cuối trang: đối soát sổ cái.">
         {isFetching && !isLoading && <Loader2 size={16} className="animate-spin text-primary" />}
         <Tabs value={range} onChange={setRange} items={RANGES} label="Khoảng thời gian" />
       </PageHeader>

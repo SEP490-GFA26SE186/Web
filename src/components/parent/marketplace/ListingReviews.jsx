@@ -97,7 +97,7 @@ function ReportReview({ reviewId }) {
   const report = useMutation({
     mutationFn: () => reportReview(reviewId, { category }),
     onSuccess: () => {
-      toast.success("Đã gửi báo cáo, kiểm duyệt viên sẽ xem xét");
+      toast.success("Đã gửi báo cáo, chuyên gia sư phạm sẽ xem xét");
       setOpen(false);
     },
     onError: (e) => toast.error(e.message),

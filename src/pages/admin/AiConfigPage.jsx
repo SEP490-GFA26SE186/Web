@@ -7,7 +7,7 @@ import { PageHeader } from "../../components/admin/AdminUi";
 function AiConfigPage() {
   return (
     <div className="space-y-6">
-      <PageHeader title="Cấu hình AI" description="Credit là đơn vị phụ huynh dùng; mỗi gói cấp credit hằng tháng." />
+      <PageHeader title="Cấu hình AI" description="Credit là đơn vị phụ huynh dùng; credit đến từ quà đăng ký và các gói credit mua một lần." />
       <section className="card space-y-3 p-5">
         <h2 className="flex items-center gap-2 text-lg">
           <Cpu size={20} className="text-primary" /> Giá & quy đổi
@@ -20,7 +20,7 @@ function AiConfigPage() {
           Chữ do dịch vụ <b>ai/</b> sinh (Claude), giọng đọc do VieNeu TTS chạy cục bộ. Chọn nhà cung cấp và khoá API nằm trong biến môi trường của dịch vụ ai/ —
           không lưu trong cơ sở dữ liệu nên không sửa ở đây, tránh lộ khoá qua giao diện web.
         </p>
-        <p>Lớp an toàn: từ khoá chặn do Kiểm duyệt viên quản lý áp dụng cho cả chữ AI viết và chữ phụ huynh tự viết.</p>
+        <p>Lớp an toàn: từ khoá chặn do Chuyên gia sư phạm quản lý áp dụng cho cả chữ AI viết và chữ phụ huynh tự viết.</p>
       </section>
     </div>
   );

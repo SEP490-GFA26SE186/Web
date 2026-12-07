@@ -41,7 +41,7 @@ function AppealsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Kháng nghị cảnh cáo" description="Người bán kháng nghị cảnh cáo từ Kiểm duyệt viên. Chấp nhận → gỡ cảnh cáo (và mở lại quyền bán nếu đủ điều kiện)." />
+      <PageHeader title="Kháng nghị cảnh cáo" description="Người bán kháng nghị cảnh cáo từ Chuyên gia sư phạm. Chấp nhận → gỡ cảnh cáo (và mở lại quyền bán nếu đủ điều kiện)." />
       <Tabs value={status} onChange={setStatus} items={TABS} />
       <div className="card space-y-4 p-5">
       {isLoading && <Loader2 size={24} className="animate-spin text-primary" />}

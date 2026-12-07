@@ -43,7 +43,7 @@ const SECTIONS = [
   {
     title: "Tài khoản",
     items: [
-      { to: R.BILLING, label: "Gói dịch vụ & Credit", icon: CreditCard },
+      { to: R.BILLING, label: "Gói credit", icon: CreditCard },
       { to: R.SETTINGS, label: "Cài đặt", icon: Settings },
       { to: R.HELP, label: "Trợ giúp", icon: HelpCircle },
     ],

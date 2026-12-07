@@ -19,7 +19,7 @@ export const getAdminOverview = async () => {
   return { admin: { name: user?.fullName || user?.username || "Quản trị viên", role: "Quản trị viên", avatar: null }, navBadges };
 };
 
-/** range: today | 7d | 30d | 90d | year → { revenue, series, newParents, activePaidSubscriptions, sellerFunds } */
+/** range: today | 7d | 30d | 90d | year → { revenue, series, newParents, packsSold: [{ plan, count }], familyAccounts, sellerFunds } */
 export const getFinanceSummary = (range = "30d") => call(api.get("/admin/finance/summary", { params: { range } }));
 export const getReconciliation = () => call(api.get("/admin/finance/reconciliation"));
 export const fixCounters = () => call(api.post("/admin/finance/reconciliation/fix-counters"));

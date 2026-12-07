@@ -14,14 +14,14 @@ const exportCsv = (d, label) => {
     ["Báo cáo tài chính StoryWeaver AI", label],
     [],
     ["Chỉ số", "VND"],
-    ["Doanh thu gói", r.planRevenue],
+    ["Doanh thu gói credit", r.planRevenue],
     ["Doanh thu truyện (giá bán)", r.listingGross],
     ["Phần người bán", r.sellerPayable],
     ["Hoa hồng nền tảng", r.commission],
     ["Đã hoàn tiền", r.refunded],
     ["Phần nền tảng giữ", r.platformRevenue],
     [],
-    ["Ngày", "Gói", "Truyện", "Hoa hồng"],
+    ["Ngày", "Gói credit", "Truyện", "Hoa hồng"],
     ...d.series.map((s) => [s.day, s.plan, s.listing, s.commission]),
   ]);
   toast.success("Đã xuất CSV (mở được bằng Excel)");
@@ -105,7 +105,7 @@ function AdminDashboardPage() {
               emphasis
               label="Phần nền tảng giữ"
               value={money(d.revenue.platformRevenue)}
-              hint={`Gói ${money(d.revenue.planRevenue)} + hoa hồng ${money(d.revenue.commission)}`}
+              hint={`Gói credit ${money(d.revenue.planRevenue)} + hoa hồng ${money(d.revenue.commission)}`}
             />
             <StatTile
               index={2}
@@ -150,9 +150,10 @@ function AdminDashboardPage() {
                 <KeyValueList
                   items={[
                     { label: `Phụ huynh mới (${label.toLowerCase()})`, value: formatNumber(d.newParents) },
+                    { label: "Tài khoản Gia đình", value: formatNumber(d.familyAccounts ?? 0) },
                     {
-                      label: "Gói trả phí đang dùng",
-                      value: d.activePaidSubscriptions.length ? d.activePaidSubscriptions.map((s) => `${s.plan}: ${s.count}`) : "Chưa có",
+                      label: `Gói credit đã bán (${label.toLowerCase()})`,
+                      value: d.packsSold?.length ? d.packsSold.map((s) => `${s.plan}: ${s.count}`) : "Chưa có",
                     },
                     { label: "Doanh thu người bán đang giữ", value: money(d.sellerFunds.pendingVnd) },
                     { label: "Người bán rút được", value: money(d.sellerFunds.availableVnd) },
