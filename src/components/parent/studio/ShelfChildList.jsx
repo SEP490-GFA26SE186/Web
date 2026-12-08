@@ -20,19 +20,19 @@ function ShelfChildList({ kids, busyId, onToggle }) {
               <p className="truncate font-bold">{child.name}</p>
               {child.inBookshelf ? (
                 <p className="flex items-center gap-1 text-xs font-semibold text-secondary-dark">
-                  <Check size={13} strokeWidth={3} /> Đã có trên giá sách
+                  <Check size={13} strokeWidth={3} /> Đã có trên tủ sách
                 </p>
               ) : (
-                <p className="text-xs text-navy/50">Chưa có trên giá sách</p>
+                <p className="text-xs text-navy/50">Chưa có trên tủ sách</p>
               )}
             </div>
             {child.inBookshelf ? (
               <Button variant="ghost" size="sm" loading={busy} onClick={() => onToggle(child)}>
-                Bỏ khỏi giá
+                Bỏ khỏi tủ
               </Button>
             ) : (
               <Button size="sm" loading={busy} onClick={() => onToggle(child)}>
-                Đưa lên giá
+                Đưa lên tủ
               </Button>
             )}
           </li>

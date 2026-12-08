@@ -24,9 +24,12 @@ const clean = (params) => Object.fromEntries(Object.entries(params).filter(([, v
 
 // ---- Truyện ----
 
-/** GET /stories?status&reviewed&page&limit → { data: story[], pagination } */
-export const getStories = ({ status, reviewed, page = 1, limit = 20 } = {}) =>
-  call(api.get("/stories", { params: clean({ status, reviewed, page, limit }) }));
+/**
+ * GET /stories?status&reviewed&publication&page&limit → { data: story[], pagination, meta: { counts } }
+ * publication: public | pending | suspended | private (trạng thái trên Chợ truyện); meta.counts = số truyện mỗi trạng thái.
+ */
+export const getStories = ({ status, reviewed, publication, page = 1, limit = 20 } = {}) =>
+  call(api.get("/stories", { params: clean({ status, reviewed, publication, page, limit }) }));
 
 /** GET /stories/:id → story (chữ dạng token; `characters` là bảng token → tên) */
 export const getStory = async (id) => (await call(api.get(`/stories/${id}`))).data.story;

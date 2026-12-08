@@ -10,7 +10,7 @@ import useKidStore from "../stores/kidStore";
 import { childEmoji } from "../utils/child";
 import { stopSpeaking } from "../utils/speech";
 
-const NAV = [{ to: ROUTES.KID.BOOKSHELF, label: "Tủ Sách Bé Ngoan" }];
+const NAV = [{ to: ROUTES.KID.BOOKSHELF, label: "Tủ sách bé ngoan" }];
 
 /** Chưa có phiên Kid Mode (mở link trực tiếp / phiên hết hạn): ba mẹ mở Kid Mode từ trang Bé nhà mình. */
 function NoKidSession() {
