@@ -12,6 +12,7 @@ import VoicePicker from "../../../components/parent/studio/VoicePicker";
 import { AI_LENGTHS } from "../../../constants/story";
 import { voiceLabel } from "../../../constants/voices";
 import { sortStoryCharacters } from "../../../utils/characterOrder";
+import { findMentionedCharacters } from "../../../utils/mentionedCharacters";
 import { ROUTES } from "../../../constants/routes";
 import { refreshCredit, useAiPricing, useCreateCharacter, useCharacters, useCreateStory, useAnalyzeStory } from "../../../hooks/useStudio";
 import { useTopics } from "../../../hooks/useTopics";
@@ -186,8 +187,22 @@ function CreateStoryPage() {
     setMainId(kidCharacterId);
   }
 
+  // Số nhân vật tối đa trong một truyện (BE: limits.story_max_characters)
+  const maxCharacters = pricing.data?.maxCharacters ?? 5;
+  const atMax = selected.length >= maxCharacters;
+  // Nhân vật đã lưu được nhắc tên trong lời kể nhưng chưa chọn → gợi ý thêm (ba mẹ bỏ qua được)
+  const [dismissedMentions, setDismissedMentions] = useState([]);
+  const mentioned =
+    entry === "family"
+      ? findMentionedCharacters(situation, characters.data ?? []).filter((c) => !selected.includes(c.id) && !dismissedMentions.includes(c.id))
+      : [];
+
   const toggleCharacter = (id) => {
     setTouched(true);
+    if (!selected.includes(id) && selected.length >= maxCharacters) {
+      toast.error(`Mỗi truyện có tối đa ${maxCharacters} nhân vật`);
+      return;
+    }
     const next = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
     setSelected(next);
     // Nhân vật chính bị bỏ chọn (hoặc chưa có) → lấy nhân vật đầu tiên còn lại
@@ -434,6 +449,27 @@ function CreateStoryPage() {
           </span>
         </span>
       </label>
+      <p className="mt-2 text-xs text-navy/55">
+        Người chưa có trong thẻ nhân vật sẽ được gọi chung (ví dụ “một bạn cùng lớp”). Muốn có tên riêng, hãy thêm nhân vật ở bước 2.
+      </p>
+      {mentioned.length > 0 && (
+        <ul className="mt-3 space-y-2" aria-live="polite">
+          {mentioned.map((c) => (
+            <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-secondary-tint px-4 py-2.5 text-sm text-secondary-dark">
+              <span className="flex-1">
+                Lời kể có nhắc <strong>{c.name}</strong> nhưng chưa chọn làm nhân vật.
+              </span>
+              <Button size="sm" onClick={() => toggleCharacter(c.id)} disabled={atMax}>
+                Thêm vào truyện
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setDismissedMentions((ids) => [...ids, c.id])}>
+                Bỏ qua
+              </Button>
+            </li>
+          ))}
+          {atMax && <li className="text-xs text-navy/55">Truyện đã đủ {maxCharacters} nhân vật, bỏ bớt một nhân vật để thêm.</li>}
+        </ul>
+      )}
     </Section>
   );
 
@@ -574,7 +610,7 @@ function CreateStoryPage() {
             <>
               {entry === "family" ? situationSection : topicSection}
 
-              <Section step={2} title="Chọn nhân vật" hint="Chọn các nhân vật xuất hiện trong truyện và một nhân vật chính (thường là bé).">
+              <Section step={2} title="Chọn nhân vật" hint={`Chọn tối đa ${maxCharacters} nhân vật xuất hiện trong truyện và một nhân vật chính (thường là bé).`}>
                 {characters.isLoading && <Loader2 className="animate-spin text-primary" />}
                 <div role="group" aria-label="Nhân vật trong truyện" className="grid gap-3 sm:grid-cols-2">
                   {characterChoices.map((c) => (
@@ -583,6 +619,7 @@ function CreateStoryPage() {
                       multiple
                       compact
                       selected={selected.includes(c.id)}
+                      disabled={atMax && !selected.includes(c.id)}
                       onClick={() => toggleCharacter(c.id)}
                       aria-label={`Chọn ${c.name}`}
                       title={
