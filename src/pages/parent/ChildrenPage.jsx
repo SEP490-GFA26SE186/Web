@@ -5,6 +5,7 @@ import CharacterCard from "../../components/parent/children/CharacterCard";
 import { ActiveChildCard, AddChildCard, OtherChildCard } from "../../components/parent/children/ChildCards";
 import ChildFormModal from "../../components/parent/children/ChildFormModal";
 import KidPinCard from "../../components/parent/children/KidPinCard";
+import ReadingSettingsCard from "../../components/parent/children/ReadingSettingsCard";
 import EnterKidModeButton from "../../components/parent/children/EnterKidModeButton";
 import useAuthStore from "../../stores/authStore";
 import { useCreateChild, useDeleteChild, useSelectedChild, useUpdateChild } from "../../hooks/useChildProfile";
@@ -140,6 +141,8 @@ function ChildrenPage() {
             <CharacterCard child={active} onEdit={() => openModal("edit")} />
             <KidPinCard />
           </section>
+
+          <ReadingSettingsCard key={active.id} child={active} />
         </>
       )}
 

@@ -36,6 +36,7 @@ export const getStory = async (id) => (await call(api.get(`/stories/${id}`))).da
  * - chuyện mẫu: { entry: "topic", topicId, length, title, characters: [{ characterId, isMain }], useAiImage, useTts } (không gửi situation)
  * - kể chuyện nhà mình: { entry: "family", length, title, situation, characters, analysisToken, scored, useAiImage, useTts }
  * - tự viết: { length: "custom", topicId?, title, characters, useTts }
+ * Mọi lối vào nhận thêm `voice` (mã giọng, tuỳ chọn); không gửi → giọng gợi ý của bé là nhân vật chính, rồi giọng mặc định.
  * BE dựng khung trang + điểm dừng theo độ dài; truyện ở trạng thái draft.
  * Chi tiết truyện có thêm entry, scored, momentSummary, seedEvent, subSkills[{ id, nameVi, source, position }].
  */
@@ -60,6 +61,15 @@ export const getShelfStatus = async (storyId) => (await call(api.get(`/bookshelf
 export const addToShelf = (childId, storyId) => call(api.post("/bookshelf", { childId, storyId }));
 
 export const removeFromShelf = (childId, storyId) => call(api.delete(`/bookshelf/${storyId}`, { params: { childId } }));
+
+/** GET /stories/voices → [{ code, region, gender, label, isDefault, sampleUrl }] (6 giọng; sampleUrl null khi chưa sinh). */
+export const getVoices = async () => (await call(api.get("/stories/voices"))).data.voices;
+
+/**
+ * PUT /stories/:id/voice { voice: code|null } → story. Truyện đã hoàn tất → đọc lại cả truyện (vài phút, không tốn credit);
+ * 409 khi giọng đọc đang được tạo. Chỉ truyện riêng.
+ */
+export const setStoryVoice = async (id, voice) => (await call(api.put(`/stories/${id}/voice`, { voice }))).data.story;
 
 /** POST /stories/:id/narration/retry → story. Chỉ đọc lại các đoạn lỗi / thiếu; 422 khi chưa hoàn tất. */
 export const retryNarration = async (id) => (await call(api.post(`/stories/${id}/narration/retry`))).data.story;
