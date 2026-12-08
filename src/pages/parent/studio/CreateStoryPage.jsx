@@ -8,7 +8,9 @@ import CaselTag from "../../../components/parent/library/CaselTag";
 import { fieldClass } from "../../../components/parent/studio/PageEditor";
 import SubSkillPicker from "../../../components/parent/studio/SubSkillPicker";
 import TopicPicker from "../../../components/parent/studio/TopicPicker";
+import VoicePicker from "../../../components/parent/studio/VoicePicker";
 import { AI_LENGTHS } from "../../../constants/story";
+import { voiceLabel } from "../../../constants/voices";
 import { ROUTES } from "../../../constants/routes";
 import { refreshCredit, useAiPricing, useCreateCharacter, useCharacters, useCreateStory, useAnalyzeStory } from "../../../hooks/useStudio";
 import { useTopics } from "../../../hooks/useTopics";
@@ -133,7 +135,7 @@ function CreateStoryPage() {
   const queryClient = useQueryClient();
   const creditBalance = useAuthStore((s) => s.user?.wallet?.creditBalance);
   const topics = useTopics({});
-  const { child } = useSelectedChild();
+  const { child, children } = useSelectedChild();
   const characters = useCharacters();
   const createStory = useCreateStory();
   const analyze = useAnalyzeStory();
@@ -151,6 +153,7 @@ function CreateStoryPage() {
   const [title, setTitle] = useState("");
   const [situation, setSituation] = useState("");
   const [useTts, setUseTts] = useState(true);
+  const [voice, setVoice] = useState(null); // null = để BE chọn: giọng gợi ý của bé là nhân vật chính, rồi giọng mặc định
   const [useAiImage, setUseAiImage] = useState(false);
   const [analysis, setAnalysis] = useState(null); // kết quả POST /stories/analyze (màn xác nhận)
   const [picking, setPicking] = useState(false);
@@ -203,6 +206,9 @@ function CreateStoryPage() {
   const orderedCharacters = () =>
     [mainId, ...selected.filter((id) => id !== mainId)].map((characterId) => ({ characterId, isMain: characterId === mainId }));
   const mainName = (characters.data ?? []).find((c) => c.id === mainId)?.name ?? "bé";
+  // Giọng gợi ý của bé là nhân vật chính (hồ sơ bé) — BE dùng khi ba mẹ không chọn giọng riêng cho truyện.
+  const mainChild = children.find((c) => c.id === (characters.data ?? []).find((x) => x.id === mainId)?.childId);
+  const suggestedVoice = mainChild?.preferredVoice;
 
   const pickEntry = (value) => {
     setEntry(value);
@@ -253,7 +259,7 @@ function CreateStoryPage() {
     }
   };
 
-  const base = () => ({ title: title.trim(), characters: orderedCharacters(), useTts });
+  const base = () => ({ title: title.trim(), characters: orderedCharacters(), useTts, ...(useTts && voice && { voice }) });
 
   const submit = () => {
     if (missing) return setError(missing);
@@ -622,6 +628,17 @@ function CreateStoryPage() {
                   </div>
                   <Switch checked={useTts} onChange={setUseTts} label="Giọng đọc kể truyện" />
                 </div>
+                {useTts && (
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold">Chọn giọng đọc</p>
+                    <VoicePicker
+                      value={voice}
+                      onChange={setVoice}
+                      defaultOption={suggestedVoice ? `Giọng đã chọn cho ${mainChild.name} (${voiceLabel(suggestedVoice)})` : "Giọng mặc định"}
+                      defaultHint={suggestedVoice ? "Theo cài đặt trong hồ sơ của bé" : "Đặt giọng riêng cho từng bé ở trang Bé nhà mình"}
+                    />
+                  </div>
+                )}
                 <div className={`flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 ${isAi ? "" : "opacity-60"}`}>
                   <div>
                     <p className="font-semibold">Tranh minh họa bằng AI</p>

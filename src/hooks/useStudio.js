@@ -20,6 +20,8 @@ import {
   retryNarration,
   reviewStory,
   setStoryCover,
+  setStoryVoice,
+  getVoices,
   addToShelf,
   getShelfStatus,
   removeFromShelf,
@@ -66,6 +68,23 @@ export const refreshCreditWhenDrawn = (queryClient, drawingBefore, drawingAfter)
 /** Giá AI viết truyện theo độ dài (Admin chỉnh ở Cấu hình AI) — dùng để báo trước cho ba mẹ. */
 export const useAiPricing = () =>
   useQuery({ queryKey: ["stories", "ai-pricing"], queryFn: getAiPricing, staleTime: 5 * 60_000 });
+
+/** 6 giọng đọc + đoạn nghe thử (link có chữ ký, sống ~1 giờ → làm mới sau 30 phút). */
+export const useVoices = () => useQuery({ queryKey: ["stories", "voices"], queryFn: getVoices, staleTime: 30 * 60_000 });
+
+/** Đổi giọng đọc của truyện: truyện đã hoàn tất sẽ đọc lại → truyện tạm chưa sẵn sàng trên giá sách của bé. */
+export const useSetStoryVoice = (storyId) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (voice) => setStoryVoice(storyId, voice),
+    onSuccess: (story) => {
+      queryClient.setQueryData(studioKeys.story(storyId), story);
+      queryClient.invalidateQueries({ queryKey: ["studio", "list"] });
+      queryClient.invalidateQueries({ queryKey: ["children"] });
+      queryClient.invalidateQueries({ queryKey: ["kid", "shelf"] });
+    },
+  });
+};
 
 export const useStories = (params) => useQuery({ queryKey: studioKeys.list(params), queryFn: () => getStories(params) });
 
