@@ -21,7 +21,7 @@ const priceError = (v) => {
   return null;
 };
 
-// Đăng bán một truyện riêng đã hoàn tất: tên mới, mô tả, giá, tên chung cho từng nhân vật.
+// Đăng bán một truyện riêng đã hoàn tất: tên mới, mô tả, giá; đổi tên nhân vật là tuỳ chọn (bỏ trống = giữ tên).
 // BE tạo bản sao đã gỡ cá nhân hoá (không chuyện thật, không giọng đọc) và gửi chuyên gia duyệt.
 // `?versionOf=<listingId>`: phiên bản mới của truyện đang bán — điền sẵn từ bản đang bán; bản đang bán vẫn bán
 // cho tới khi phiên bản mới được duyệt.
@@ -71,7 +71,8 @@ function ListingForm({ story, storyId, live, initial }) {
         title: form.title,
         description: form.description || undefined,
         priceVnd,
-        aliases: story.characters.map((c) => ({ token: c.token, aliasName: aliases[c.token] ?? "" })),
+        // Chỉ gửi tên đã đổi; bỏ trống → BE giữ tên nhân vật gốc
+        aliases: story.characters.filter((c) => aliases[c.token]?.trim()).map((c) => ({ token: c.token, aliasName: aliases[c.token].trim() })),
       },
       {
         onSuccess: () => {
@@ -103,13 +104,13 @@ function ListingForm({ story, storyId, live, initial }) {
           </p>
         )}
         <p className="mt-1 flex items-start gap-2 text-sm text-navy/65">
-          <ShieldCheck size={18} className="shrink-0 text-secondary" /> Bản đăng bán dùng tên chung thay tên thật, không kèm chuyện thật ở nhà và không kèm giọng đọc của gia đình.
+          <ShieldCheck size={18} className="shrink-0 text-secondary" /> Bản đăng bán không kèm lời kể chuyện thật ở nhà. Ba mẹ có thể đổi tên nhân vật nếu không muốn công khai tên của bé.
         </p>
       </div>
 
       <form onSubmit={submit} className="card space-y-4 p-6">
         <label className="block">
-          <span className="mb-1 block text-sm font-semibold">Tên truyện trên Chợ (không dùng tên thật)</span>
+          <span className="mb-1 block text-sm font-semibold">Tên truyện trên Chợ</span>
           <input required minLength={3} maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Nhập tên truyện khi đăng bán" className={field} aria-invalid={!!errors["listing.title"]} />
           {errors["listing.title"] && <span className="mt-1 block text-sm text-danger">{errors["listing.title"]}</span>}
         </label>
@@ -149,8 +150,9 @@ function ListingForm({ story, storyId, live, initial }) {
           {priceErr && <span className="block text-sm text-danger">{priceErr}</span>}
         </div>
         <fieldset className="space-y-2">
-          <legend className="mb-1 text-sm font-semibold">Tên chung cho nhân vật</legend>
-          <p className="mb-2 text-xs text-navy/60">{story.useTts ? "Truyện có giọng đọc: hệ thống đọc lại bằng tên chung này (vài phút) trước khi chuyên gia duyệt." : "Truyện đang tắt giọng đọc: bản đăng bán chỉ có chữ, người mua sẽ thấy nhãn \"Chỉ có chữ\"."}</p>
+          <legend className="mb-1 text-sm font-semibold">Tên nhân vật khi đăng bán (không bắt buộc)</legend>
+          <p className="mb-2 text-xs text-navy/60">Bỏ trống thì giữ tên hiện tại.{" "}
+            {story.useTts ? "Truyện có giọng đọc: hệ thống đọc lại theo tên trong bản đăng bán (vài phút) trước khi chuyên gia duyệt." : "Truyện đang tắt giọng đọc: bản đăng bán chỉ có chữ, người mua sẽ thấy nhãn \"Chỉ có chữ\"."}</p>
           {story.characters.map((c) => {
             const err = errors[`aliases.${c.token}`];
             return (
@@ -159,12 +161,11 @@ function ListingForm({ story, storyId, live, initial }) {
                   {c.name} {c.isMain && "(chính)"} →
                 </span>
                 <input
-                  required
                   maxLength={100}
                   value={aliases[c.token] ?? ""}
                   onChange={(e) => setAliases({ ...aliases, [c.token]: e.target.value })}
-                  placeholder="Nhập tên thay thế"
-                  aria-label={`Tên chung cho ${c.name}`}
+                  placeholder={`Giữ tên "${c.name}"`}
+                  aria-label={`Tên khi đăng bán cho ${c.name}`}
                   aria-invalid={!!err}
                   className={`${field} min-w-40 flex-1`}
                 />

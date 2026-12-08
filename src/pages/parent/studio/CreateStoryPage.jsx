@@ -11,6 +11,7 @@ import TopicPicker from "../../../components/parent/studio/TopicPicker";
 import VoicePicker from "../../../components/parent/studio/VoicePicker";
 import { AI_LENGTHS } from "../../../constants/story";
 import { voiceLabel } from "../../../constants/voices";
+import { sortStoryCharacters } from "../../../utils/characterOrder";
 import { ROUTES } from "../../../constants/routes";
 import { refreshCredit, useAiPricing, useCreateCharacter, useCharacters, useCreateStory, useAnalyzeStory } from "../../../hooks/useStudio";
 import { useTopics } from "../../../hooks/useTopics";
@@ -130,6 +131,18 @@ const familyError = (err) => {
   return err.errors?.[0]?.message || err.message;
 };
 
+/** Chân dung nhỏ trên thẻ chọn nhân vật; chưa có ảnh → chữ cái đầu. */
+function CharacterThumb({ character }) {
+  if (character.portraitImageUrl) {
+    return <img src={character.portraitImageUrl} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-full border border-navy/10 object-cover" />;
+  }
+  return (
+    <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary-tint text-sm font-bold text-secondary-dark">
+      {character.name?.trim()?.[0]?.toUpperCase() ?? "?"}
+    </span>
+  );
+}
+
 function CreateStoryPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -163,7 +176,18 @@ function CreateStoryPage() {
 
   const isAi = entry === "family" || entry === "topic";
 
+  // Chọn sẵn nhân vật đại diện của bé đang chọn trên header làm nhân vật chính, tới khi ba mẹ tự chọn / bỏ chọn
+  const [touched, setTouched] = useState(false);
+  const [prefilled, setPrefilled] = useState(null);
+  const kidCharacterId = (characters.data ?? []).find((c) => c.childId && c.childId === child?.id)?.id ?? null;
+  if (!touched && kidCharacterId && prefilled !== kidCharacterId) {
+    setPrefilled(kidCharacterId);
+    setSelected([kidCharacterId]);
+    setMainId(kidCharacterId);
+  }
+
   const toggleCharacter = (id) => {
+    setTouched(true);
     const next = selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
     setSelected(next);
     // Nhân vật chính bị bỏ chọn (hoặc chưa có) → lấy nhân vật đầu tiên còn lại
@@ -206,6 +230,8 @@ function CreateStoryPage() {
   const orderedCharacters = () =>
     [mainId, ...selected.filter((id) => id !== mainId)].map((characterId) => ({ characterId, isMain: characterId === mainId }));
   const mainName = (characters.data ?? []).find((c) => c.id === mainId)?.name ?? "bé";
+  // Thẻ chọn nhân vật: bé đang chọn → các bé khác → nhân vật khác (tạo sớm trước)
+  const characterChoices = sortStoryCharacters(characters.data ?? [], { children, selectedChildId: child?.id });
   // Giọng gợi ý của bé là nhân vật chính (hồ sơ bé) — BE dùng khi ba mẹ không chọn giọng riêng cho truyện.
   const mainChild = children.find((c) => c.id === (characters.data ?? []).find((x) => x.id === mainId)?.childId);
   const suggestedVoice = mainChild?.preferredVoice;
@@ -551,7 +577,7 @@ function CreateStoryPage() {
               <Section step={2} title="Chọn nhân vật" hint="Chọn các nhân vật xuất hiện trong truyện và một nhân vật chính (thường là bé).">
                 {characters.isLoading && <Loader2 className="animate-spin text-primary" />}
                 <div role="group" aria-label="Nhân vật trong truyện" className="grid gap-3 sm:grid-cols-2">
-                  {(characters.data ?? []).map((c) => (
+                  {characterChoices.map((c) => (
                     <ChoiceCard
                       key={c.id}
                       multiple
@@ -561,6 +587,7 @@ function CreateStoryPage() {
                       aria-label={`Chọn ${c.name}`}
                       title={
                         <span className="flex flex-wrap items-center gap-1.5">
+                          <CharacterThumb character={c} />
                           {c.name}
                           {c.childId && <span className="text-xs font-semibold text-secondary-dark">(con)</span>}
                           {mainId === c.id && (
