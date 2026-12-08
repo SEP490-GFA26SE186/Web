@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, BookPlus, Bot, ChevronRight, Loader2, PenLine, Plus } from "lucide-react";
+import { BookOpen, BookPlus, Bot, CalendarDays, ChevronRight, Clock, EyeOff, Globe, Loader2, Lock, PenLine, Plus } from "lucide-react";
 import CaselTag from "../../../components/parent/library/CaselTag";
 import { coverOf } from "../../../components/parent/library/storyMeta";
 import StoryCover from "../../../components/parent/StoryCover";
@@ -16,6 +16,24 @@ const statusOf = (story) => {
   if (story.reviewedAt) return { label: "Đã hoàn tất", tone: "bg-secondary-tint text-secondary-dark" };
   if (story.status === "ready") return { label: "Chờ ba mẹ xem lại", tone: "bg-primary-tint text-primary-dark" };
   return { label: STORY_STATUS_LABELS.draft, tone: "bg-navy-tint text-navy" };
+};
+
+// Trạng thái trên Chợ truyện (story.publication.state từ GET /stories)
+const PUBLICATION = {
+  public: { label: "Công khai", hint: "Đang bán trên Chợ truyện", icon: Globe, tone: "bg-secondary-tint text-secondary-dark" },
+  pending: { label: "Chờ duyệt đăng bán", hint: "Chuyên gia đang xem trước khi lên Chợ truyện", icon: Clock, tone: "bg-primary-tint text-primary-dark" },
+  suspended: { label: "Tạm gỡ khỏi Chợ", hint: "Đang được kiểm duyệt lại", icon: EyeOff, tone: "bg-danger/10 text-danger" },
+  private: { label: "Riêng tư", hint: "Chỉ gia đình mình đọc", icon: Lock, tone: "bg-navy-tint text-navy" },
+};
+
+const formatDay = (iso) => new Date(iso).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+/** Ngày hiện trên thẻ: đã lên Chợ → ngày xuất bản; chưa → ngày hoàn tất, hoặc ngày tạo nếu còn nháp. */
+const dateOf = (story) => {
+  const pub = story.publication;
+  if (pub?.publishedAt && (pub.state === "public" || pub.state === "suspended")) return { label: "Xuất bản", iso: pub.publishedAt };
+  if (story.reviewedAt) return { label: "Hoàn tất", iso: story.reviewedAt };
+  return { label: "Tạo", iso: story.createdAt };
 };
 
 // Danh sách truyện riêng ba mẹ đã tạo (GET /stories)
@@ -57,6 +75,8 @@ function StudioPage() {
       <ul className="space-y-3">
         {stories.map((story) => {
           const status = statusOf(story);
+          const pub = PUBLICATION[story.publication?.state] ?? PUBLICATION.private;
+          const day = dateOf(story);
           return (
             <li key={story.id} className="card flex flex-wrap items-center gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-mid sm:flex-nowrap">
               <Link to={ROUTES.PARENT.studioStory(story.id)} className="flex min-w-0 flex-1 items-center gap-4">
@@ -65,6 +85,9 @@ function StudioPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <CaselTag competency={story.topic?.competency} className="bg-secondary-tint" short />
                     <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${status.tone}`}>{status.label}</span>
+                    <span title={pub.hint} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${pub.tone}`}>
+                      <pub.icon size={12} aria-hidden="true" /> {pub.label}
+                    </span>
                   </div>
                   <h2 className="truncate text-lg">{story.title}</h2>
                   <p className="flex items-center gap-1 text-sm text-navy/60">
@@ -72,6 +95,11 @@ function StudioPage() {
                     {story.mode === "manual" ? "Tự viết" : `AI viết giúp · ${STORY_LENGTH_LABELS[story.length]}`} ·{" "}
                     {story.pageCount} trang · {story.checkpointCount} điểm dừng
                   </p>
+                  {day.iso && (
+                    <p className="flex items-center gap-1 text-xs text-navy/55">
+                      <CalendarDays size={13} aria-hidden="true" /> {day.label}: {formatDay(day.iso)}
+                    </p>
+                  )}
                 </div>
                 <ChevronRight className="shrink-0 text-navy/40" />
               </Link>
