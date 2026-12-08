@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   analyzeStory,
   createCharacter,
@@ -86,7 +86,10 @@ export const useSetStoryVoice = (storyId) => {
   });
 };
 
-export const useStories = (params) => useQuery({ queryKey: studioKeys.list(params), queryFn: () => getStories(params) });
+/** Giữ danh sách cũ khi đổi bộ lọc (không nhấp nháy). */
+export const KEEP_PREVIOUS = { placeholderData: keepPreviousData };
+
+export const useStories = (params, options) => useQuery({ queryKey: studioKeys.list(params), queryFn: () => getStories(params), ...options });
 
 const DRAWING = new Set(["queued", "generating"]);
 /** Còn tranh cảnh đang chờ / đang vẽ. */

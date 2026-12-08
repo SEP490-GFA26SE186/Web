@@ -5,11 +5,11 @@ import CaselTag from "../../../components/parent/library/CaselTag";
 import { coverOf } from "../../../components/parent/library/storyMeta";
 import StoryCover from "../../../components/parent/StoryCover";
 import ShelfDialog from "../../../components/parent/studio/ShelfDialog";
-import { Button } from "../../../components/ui";
+import { Button, SegmentedControl } from "../../../components/ui";
 import { STORY_STATUS_LABELS } from "../../../constants/story";
 import { STORY_LENGTH_LABELS } from "../../../constants/casel";
 import { ROUTES } from "../../../constants/routes";
-import { useStories } from "../../../hooks/useStudio";
+import { KEEP_PREVIOUS, useStories } from "../../../hooks/useStudio";
 
 const statusOf = (story) => {
   if (story.status === "generating") return { label: STORY_STATUS_LABELS.generating, tone: "bg-primary-tint text-primary-dark" };
@@ -36,10 +36,33 @@ const dateOf = (story) => {
   return { label: "Tạo", iso: story.createdAt };
 };
 
-// Danh sách truyện riêng ba mẹ đã tạo (GET /stories)
+const FILTERS = [
+  { value: "all", label: "Tất cả" },
+  { value: "private", label: "Riêng tư" },
+  { value: "public", label: "Công khai" },
+  { value: "pending", label: "Chờ duyệt" },
+  { value: "suspended", label: "Tạm gỡ" },
+];
+
+const EMPTY_FILTER = {
+  private: "Chưa có truyện riêng tư nào.",
+  public: "Chưa có truyện nào đang bán trên Chợ truyện.",
+  pending: "Không có truyện nào đang chờ duyệt đăng bán.",
+  suspended: "Không có truyện nào bị tạm gỡ.",
+};
+
+// Danh sách truyện riêng ba mẹ đã tạo (GET /stories), lọc theo trạng thái trên Chợ truyện
 function StudioPage() {
-  const { data, isLoading, error } = useStories({ limit: 50 });
+  const [filter, setFilter] = useState("all");
+  const { data, isLoading, isPlaceholderData, error } = useStories({ limit: 50, ...(filter !== "all" && { publication: filter }) }, KEEP_PREVIOUS);
   const stories = data?.data ?? [];
+  const counts = data?.meta?.counts;
+  const totalAll = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : null;
+  // Tab "Tạm gỡ" chỉ hiện khi có truyện bị tạm gỡ (hoặc đang chọn) để thanh lọc gọn
+  const tabs = FILTERS.filter((f) => f.value !== "suspended" || counts?.suspended > 0 || filter === "suspended").map((f) => {
+    const n = f.value === "all" ? totalAll : counts?.[f.value];
+    return { value: f.value, label: n == null ? f.label : `${f.label} (${n})` };
+  });
   const [shelfStory, setShelfStory] = useState(null);
 
   return (
@@ -61,7 +84,13 @@ function StudioPage() {
       )}
       {error && <p className="card p-6 text-danger">{error.message}</p>}
 
-      {!isLoading && !error && stories.length === 0 && (
+      {(filter !== "all" || totalAll > 0) && <SegmentedControl value={filter} onChange={setFilter} items={tabs} label="Lọc truyện theo trạng thái" />}
+
+      {!isLoading && !error && stories.length === 0 && filter !== "all" && (
+        <div className="card p-8 text-center text-navy/60">{EMPTY_FILTER[filter]}</div>
+      )}
+
+      {!isLoading && !error && stories.length === 0 && filter === "all" && (
         <div className="card flex flex-col items-center gap-3 p-10 text-center">
           <BookOpen size={40} className="text-primary" />
           <h2 className="text-xl">Chưa có truyện nào</h2>
@@ -72,7 +101,7 @@ function StudioPage() {
         </div>
       )}
 
-      <ul className="space-y-3">
+      <ul className={`space-y-3 transition-opacity ${isPlaceholderData ? "opacity-60" : ""}`}>
         {stories.map((story) => {
           const status = statusOf(story);
           const pub = PUBLICATION[story.publication?.state] ?? PUBLICATION.private;
