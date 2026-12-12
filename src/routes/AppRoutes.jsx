@@ -66,6 +66,7 @@ const ListingDetailPage = lazy(() => import("../pages/parent/marketplace/Listing
 const PurchaseResultPage = lazy(() => import("../pages/parent/marketplace/PurchaseResultPage"));
 const SellerProfilePage = lazy(() => import("../pages/parent/marketplace/SellerProfilePage"));
 const NewListingPage = lazy(() => import("../pages/parent/selling/NewListingPage"));
+const OrdersPage = lazy(() => import("../pages/parent/billing/OrdersPage"));
 const BillingResultPage = lazy(() => import("../pages/parent/billing/BillingResultPage"));
 const KidReaderIndex = lazy(() =>
   import("../pages/kid/StoryReaderPage").then((m) => ({ default: m.KidReaderIndex })),
@@ -119,6 +120,7 @@ function AppRoutes() {
           <Route path="studio/new" element={<CreateStoryPage />} />
           <Route path="studio/:storyId" element={<StoryEditorPage />} />
           <Route path="billing" element={<BillingPage />} />
+          <Route path="orders" element={<OrdersPage />} />
           <Route path="selling" element={<SellingPage />} />
           <Route path="selling/new" element={<NewListingPage />} />
           <Route path="billing/result" element={<BillingResultPage />} />

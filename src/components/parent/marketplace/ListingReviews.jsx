@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag, Loader2, MessageSquareReply, Star } from "lucide-react";
 import { REPORT_CATEGORIES } from "../../../constants/moderation";
@@ -118,7 +119,9 @@ function ReportReview({ reviewId }) {
         shape="pill"
         size="sm"
         width="w-auto"
-        options={Object.entries(REPORT_CATEGORIES).map(([value, label]) => ({ value, label }))}
+        options={Object.entries(REPORT_CATEGORIES)
+          .filter(([value]) => value !== "plagiarism") // đạo truyện chỉ áp dụng cho truyện, không cho đánh giá
+          .map(([value, label]) => ({ value, label }))}
       />
       <button type="button" onClick={() => report.mutate()} disabled={report.isPending} className="font-bold text-danger">Gửi</button>
       <button type="button" onClick={() => setOpen(false)} className="text-navy/50">Huỷ</button>
@@ -130,11 +133,16 @@ function ReportReview({ reviewId }) {
 function ListingReviews({ listing }) {
   const [editing, setEditing] = useState(false);
   const { data, isLoading } = useQuery({ queryKey: ["marketplace", "reviews", listing.id], queryFn: () => getReviews(listing.id) });
+  const { hash } = useLocation();
+  // Menu ⋯ ở Tủ sách mở "#reviews": cuộn tới khi phần đánh giá đã hiện
+  useEffect(() => {
+    if (hash === "#reviews" && data) document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" });
+  }, [hash, data]);
   if (isLoading || !data) return <Loader2 size={22} className="animate-spin text-primary" />;
   const total = Object.values(data.distribution).reduce((a, b) => a + b, 0);
 
   return (
-    <section className="card space-y-4 p-6">
+    <section id="reviews" className="card scroll-mt-24 space-y-4 p-6">
       <div className="flex flex-wrap items-center gap-4">
         <h2 className="text-xl">Đánh giá</h2>
         {total > 0 ? (

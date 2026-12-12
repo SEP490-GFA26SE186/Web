@@ -7,6 +7,7 @@ import {
   HelpCircle,
   LayoutGrid,
   PenTool,
+  ReceiptText,
   Settings,
   Smile,
   Store,
@@ -44,6 +45,7 @@ const SECTIONS = [
     title: "Tài khoản",
     items: [
       { to: R.BILLING, label: "Gói credit", icon: CreditCard },
+      { to: R.ORDERS, label: "Đơn mua & hoàn tiền", icon: ReceiptText },
       { to: R.SETTINGS, label: "Cài đặt", icon: Settings },
       { to: R.HELP, label: "Trợ giúp", icon: HelpCircle },
     ],
