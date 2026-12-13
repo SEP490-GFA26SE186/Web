@@ -40,12 +40,12 @@ function OwnedRefund({ listingId }) {
   );
 }
 
-/** Truyện đã có: đưa lên giá sách của từng bé (bản đăng bán dùng nguyên trạng, tên chung). */
+/** Truyện đã có: đưa vào tủ sách của từng bé (bản đăng bán dùng nguyên trạng, tên chung). */
 function OwnedShelf({ storyId }) {
   const { data, isLoading } = useShelfStatus(storyId);
   const toggle = useToggleShelf(storyId);
   if (isLoading) return <Loader2 size={20} className="animate-spin text-primary" />;
-  if (!data?.children?.length) return <p className="text-sm text-navy/60">Ba mẹ thêm hồ sơ bé để đưa truyện lên giá sách.</p>;
+  if (!data?.children?.length) return <p className="text-sm text-navy/60">Ba mẹ thêm hồ sơ bé để đưa truyện vào tủ sách.</p>;
   return (
     <ShelfChildList
       kids={data.children}
@@ -53,14 +53,14 @@ function OwnedShelf({ storyId }) {
       onToggle={(c) =>
         toggle.mutate(
           { childId: c.childId, add: !c.inBookshelf },
-          { onSuccess: () => toast.success(c.inBookshelf ? `Đã bỏ khỏi giá của ${c.name}` : `Đã đưa lên giá của ${c.name}`), onError: (e) => toast.error(e.message) },
+          { onSuccess: () => toast.success(c.inBookshelf ? `Đã bỏ khỏi tủ sách của ${c.name}` : `Đã đưa vào tủ sách của ${c.name}`), onError: (e) => toast.error(e.message) },
         )
       }
     />
   );
 }
 
-// Chi tiết truyện đang bán: xem trước trang đầu, mua qua payOS (0đ nhận ngay), rồi đưa lên giá sách.
+// Chi tiết truyện đang bán: xem trước trang đầu, mua qua payOS (0đ nhận ngay), rồi đưa vào tủ sách.
 function ListingDetailPage() {
   const { listingId } = useParams();
   const { data: l, isLoading, error } = useListing(listingId);
@@ -74,7 +74,7 @@ function ListingDetailPage() {
     checkout.mutate(l.id, {
       onSuccess: ({ checkoutUrl }) => {
         if (checkoutUrl) window.location.assign(checkoutUrl);
-        else toast.success("Đã nhận truyện — đưa lên giá sách cho bé nhé!");
+        else toast.success("Đã nhận truyện — đưa vào tủ sách cho bé nhé!");
       },
       onError: (e) => toast.error(e.message),
     });
@@ -145,7 +145,7 @@ function ListingDetailPage() {
           </blockquote>
         )}
         <p className="flex items-start gap-2 text-sm text-navy/60">
-          <ShieldCheck size={18} className="shrink-0 text-secondary" /> Chuyên gia sư phạm đã đọc và duyệt từng trang. Truyện dùng tên nhân vật chung, có thể đọc ngay trên giá sách của bé.
+          <ShieldCheck size={18} className="shrink-0 text-secondary" /> Chuyên gia sư phạm đã đọc và duyệt từng trang. Truyện dùng tên nhân vật chung, có thể đọc ngay trong tủ sách của bé.
         </p>
 
         {l.isMine ? (

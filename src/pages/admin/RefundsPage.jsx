@@ -45,7 +45,7 @@ function RefundRow({ r }) {
         <p className="text-sm text-navy/70">
           {i.itemType === "plan"
             ? `Gói tháng / năm cũ (mua trước khi chuyển sang gói credit), kỳ gói ${r.impact.subscriptionStatus === "active" ? "đang dùng" : "đã kết thúc"}, đã dùng ${r.impact.creditsUsed} credit trong kỳ. Duyệt: huỷ kỳ gói, xoá credit còn lại.`
-            : `Doanh thu người bán ${money(r.impact.sellerEarning)} ${EARNING[r.impact.earningState]}. Duyệt: thu hồi quyền đọc, gỡ khỏi giá sách của bé.`}
+            : `Doanh thu người bán ${money(r.impact.sellerEarning)} ${EARNING[r.impact.earningState]}. Duyệt: thu hồi quyền đọc, gỡ khỏi tủ sách của bé.`}
         </p>
       )}
       {r.decisionNote && <p className="text-sm text-navy/70">Ghi chú: {r.decisionNote} {r.handler && `— ${r.handler}`}</p>}

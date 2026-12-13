@@ -79,7 +79,7 @@ export const PRINCIPLES = [
     icon: "check",
     tone: "secondary",
     title: "Ba mẹ duyệt trước, bé mới đọc",
-    desc: "Chữ do AI viết đi qua bộ lọc từ khoá do chuyên gia sư phạm quản lý. Truyện chỉ lên giá sách của bé khi ba mẹ đã xem và bấm hoàn tất. Truyện trên Chợ được chuyên gia sư phạm đọc từng trang trước khi đăng bán.",
+    desc: "Chữ do AI viết đi qua bộ lọc từ khoá do chuyên gia sư phạm quản lý. Truyện chỉ vào tủ sách của bé khi ba mẹ đã xem và bấm hoàn tất. Truyện trên Chợ được chuyên gia sư phạm đọc từng trang trước khi đăng bán.",
   },
   {
     icon: "noCamera",

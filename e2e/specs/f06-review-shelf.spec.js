@@ -19,7 +19,7 @@ test("TC-F06-01 chi hoan tat duoc khi du moi trang; xong giong doc thi dua len g
   await expect(page.getByText(/Còn 1 chỗ chưa viết xong/)).toBeVisible();
   expect((await getStory(api, story.id)).reviewedAt).toBeNull();
   // Chua hoan tat thi chua co khung gia sach
-  await expect(page.getByRole("heading", { name: "Giá sách của bé" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Tủ sách của bé" })).toHaveCount(0);
 
   // 3. Viet lai trang 3 -> Hoan tat duoc
   await page3.locator("textarea").fill(original);
@@ -30,10 +30,10 @@ test("TC-F06-01 chi hoan tat duoc khi du moi trang; xong giong doc thi dua len g
   await expect(page.getByRole("heading", { name: "Giọng đọc đã sẵn sàng" })).toBeVisible({ timeout: 90_000 });
 
   // 4. Dua len gia sach cua be Bin
-  const shelf = page.locator("div.card", { has: page.getByRole("heading", { name: "Giá sách của bé" }) });
-  await shelf.getByRole("button", { name: "Đưa lên giá" }).click();
-  await expect(page.getByText("Đã đưa lên giá sách của Bin")).toBeVisible();
-  await expect(shelf.getByText("Đã có trên giá sách")).toBeVisible();
+  const shelf = page.locator("div.card", { has: page.getByRole("heading", { name: "Tủ sách của bé" }) });
+  await shelf.getByRole("button", { name: "Thêm vào tủ" }).click();
+  await expect(page.getByText("Đã đưa vào tủ sách của Bin")).toBeVisible();
+  await expect(shelf.getByText("Đã có trong tủ sách")).toBeVisible();
   const check = await api.must("GET", `/bookshelf/check/${story.id}`);
   expect(JSON.stringify(check)).toContain(child.id);
 });

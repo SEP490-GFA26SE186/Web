@@ -55,7 +55,7 @@ export const analyzeStory = async (payload) => (await call(api.post("/stories/an
 
 export const deleteStory = (id) => call(api.delete(`/stories/${id}`));
 
-// ---- Giá sách của bé ----
+// ---- Tủ sách của bé ----
 
 /** GET /bookshelf/check/:storyId → { storyId, children: [{ childId, name, inBookshelf, addedAt }] } */
 export const getShelfStatus = async (storyId) => (await call(api.get(`/bookshelf/check/${storyId}`))).data;

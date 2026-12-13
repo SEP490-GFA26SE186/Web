@@ -55,7 +55,7 @@ describe("PurchaseResultPage (mua truyen)", () => {
     order = storyOrder("paid");
     renderPage(<PurchaseResultPage />, { route: "/parent/marketplace/result?orderId=o2" });
     expect(screen.getByRole("heading", { name: "Mua truyện thành công" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Đưa lên giá sách cho bé/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Đưa vào tủ sách cho bé/ })).toBeInTheDocument();
   });
 
   it("huy -> 'Da huy thanh toan', nut ve Cho truyen", () => {

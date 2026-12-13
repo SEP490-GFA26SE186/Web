@@ -2,8 +2,8 @@ import { Check } from "lucide-react";
 import { Button } from "../../ui";
 
 /**
- * Danh sách bé + trạng thái truyện trên giá sách của từng bé. Mỗi bé một hàng: chưa có → nút "Đưa lên giá"
- * (rõ là hành động); đã có → nhãn "Đã có trên giá" + nút chữ "Bỏ khỏi giá" (hành động ngược, nhẹ hơn).
+ * Danh sách bé + trạng thái truyện trong tủ sách của từng bé. Mỗi bé một hàng: chưa có → nút "Thêm vào tủ"
+ * (rõ là hành động); đã có → nhãn "Đã có trong tủ sách" + nút chữ "Bỏ khỏi tủ" (hành động ngược, nhẹ hơn).
  * kids: [{ childId, name, inBookshelf }] • busyId: bé đang xử lý • onToggle(child)
  */
 function ShelfChildList({ kids, busyId, onToggle }) {
@@ -20,10 +20,10 @@ function ShelfChildList({ kids, busyId, onToggle }) {
               <p className="truncate font-bold">{child.name}</p>
               {child.inBookshelf ? (
                 <p className="flex items-center gap-1 text-xs font-semibold text-secondary-dark">
-                  <Check size={13} strokeWidth={3} /> Đã có trên tủ sách
+                  <Check size={13} strokeWidth={3} /> Đã có trong tủ sách
                 </p>
               ) : (
-                <p className="text-xs text-navy/50">Chưa có trên tủ sách</p>
+                <p className="text-xs text-navy/50">Chưa có trong tủ sách</p>
               )}
             </div>
             {child.inBookshelf ? (
@@ -32,7 +32,7 @@ function ShelfChildList({ kids, busyId, onToggle }) {
               </Button>
             ) : (
               <Button size="sm" loading={busy} onClick={() => onToggle(child)}>
-                Đưa lên tủ
+                Thêm vào tủ
               </Button>
             )}
           </li>

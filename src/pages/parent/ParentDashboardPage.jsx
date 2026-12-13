@@ -120,7 +120,7 @@ function ParentDashboardPage() {
           tone="navy"
           label="Truyện đã đọc xong"
           value={`${readingStats.completedStories} truyện`}
-          hint={`${readingStats.booksInBookshelf} truyện trên giá sách`}
+          hint={`${readingStats.booksInBookshelf} truyện trong tủ sách`}
           to={ROUTES.PARENT.LIBRARY}
         />
         <StatTile
@@ -129,7 +129,7 @@ function ParentDashboardPage() {
           tone="primary"
           label="Truyện chờ xem lại"
           value={`${pendingDrafts.length} truyện`}
-          hint={pendingDrafts.length ? "Xem lại xong mới lên giá sách" : "Đã xem lại hết"}
+          hint={pendingDrafts.length ? "Xem lại xong mới vào tủ sách" : "Đã xem lại hết"}
           to={ROUTES.PARENT.STUDIO}
         />
       </div>

@@ -26,7 +26,7 @@ function KidBookshelfPage() {
         <div className="card mt-8 flex flex-col items-center gap-3 p-10 text-center">
           <BookOpen size={44} className="text-primary" />
           <p className="font-display text-lg font-bold">Tủ sách còn trống</p>
-          <p className="text-navy/60">Ba mẹ đưa truyện lên tủ sách cho bé ở trang sáng tác truyện nhé.</p>
+          <p className="text-navy/60">Ba mẹ đưa truyện vào tủ sách cho bé ở trang sáng tác truyện nhé.</p>
         </div>
       )}
 

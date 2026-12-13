@@ -4,12 +4,12 @@ import { toast } from "../../../stores/toastStore";
 import ShelfChildList from "./ShelfChildList";
 
 const REASON = {
-  not_reviewed: "Bấm hoàn tất truyện trước khi đưa lên giá sách.",
-  narration_incomplete: "Đợi giọng đọc tạo xong (hoặc thử lại giọng đọc) rồi mới đưa lên giá sách được.",
+  not_reviewed: "Bấm hoàn tất truyện trước khi đưa vào tủ sách.",
+  narration_incomplete: "Đợi giọng đọc tạo xong (hoặc thử lại giọng đọc) rồi mới đưa vào tủ sách được.",
 };
 
 /**
- * Nội dung chọn bé để đưa truyện lên / bỏ khỏi giá sách. Chỉ mở khi truyện "sẵn sàng cho trẻ"
+ * Nội dung chọn bé để đưa truyện vào / bỏ khỏi tủ sách. Chỉ mở khi truyện "sẵn sàng cho trẻ"
  * (story.readiness từ BE). Dùng trong ShelfPanel (trang sửa truyện) và ShelfDialog (danh sách sáng tác).
  */
 export function ShelfBody({ story }) {
@@ -22,7 +22,7 @@ export function ShelfBody({ story }) {
     toggle.mutate(
       { childId: child.childId, add: !child.inBookshelf },
       {
-        onSuccess: () => toast.success(child.inBookshelf ? `Đã bỏ khỏi giá sách của ${child.name}` : `Đã đưa lên giá sách của ${child.name}`),
+        onSuccess: () => toast.success(child.inBookshelf ? `Đã bỏ khỏi tủ sách của ${child.name}` : `Đã đưa vào tủ sách của ${child.name}`),
         onError: (err) => toast.error(err.message),
       },
     );
@@ -39,13 +39,13 @@ export function ShelfBody({ story }) {
   return <ShelfChildList kids={data.children} busyId={toggle.isPending ? toggle.variables?.childId : null} onToggle={onToggle} />;
 }
 
-// Thẻ "Giá sách của bé" trong trang sửa truyện (chỉ hiện khi đã hoàn tất).
+// Thẻ "Tủ sách của bé" trong trang sửa truyện (chỉ hiện khi đã hoàn tất).
 function ShelfPanel({ story }) {
   if (!story.reviewedAt) return null;
   return (
     <div className="card space-y-3 p-5">
       <h2 className="flex items-center gap-2 text-lg">
-        <BookPlus size={22} className="text-primary" /> Giá sách của bé
+        <BookPlus size={22} className="text-primary" /> Tủ sách của bé
       </h2>
       <ShelfBody story={story} />
     </div>

@@ -163,7 +163,7 @@ function ChildrenPage() {
         onConfirm={handleDelete}
         loading={deleteChild.isPending}
         title={`Xóa hồ sơ ${active?.name ?? ""}?`}
-        description="Giá sách, lịch sử đọc và nhân vật của bé sẽ không còn hiển thị. Phiên Chế độ Trẻ Em đang mở của bé cũng bị đăng xuất."
+        description="Tủ sách, lịch sử đọc và nhân vật của bé sẽ không còn hiển thị. Phiên Chế độ Trẻ Em đang mở của bé cũng bị đăng xuất."
         cancelLabel="Giữ lại"
         confirmLabel="Xóa hồ sơ"
       />

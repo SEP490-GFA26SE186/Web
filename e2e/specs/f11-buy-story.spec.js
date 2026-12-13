@@ -32,10 +32,10 @@ test("TC-F11-04 nhan truyen mien phi khong qua thanh toan, dua len gia sach cua 
 
   await page.goto(`/parent/marketplace/${listing.id}`);
   await page.getByRole("button", { name: "Nhận miễn phí" }).click();
-  await expect(page.getByText("Đã nhận truyện — đưa lên giá sách cho bé nhé!")).toBeVisible();
+  await expect(page.getByText("Đã nhận truyện — đưa vào tủ sách cho bé nhé!")).toBeVisible();
   await expect(page.getByText("Ba mẹ đã có truyện này")).toBeVisible();
   expect(page.url()).not.toContain("3199");
   // 2. Dua len gia sach cua be
-  await page.getByRole("button", { name: "Đưa lên giá" }).first().click();
-  await expect(page.getByText("Đã đưa lên giá của Bin")).toBeVisible();
+  await page.getByRole("button", { name: "Thêm vào tủ" }).first().click();
+  await expect(page.getByText("Đã đưa vào tủ sách của Bin")).toBeVisible();
 });

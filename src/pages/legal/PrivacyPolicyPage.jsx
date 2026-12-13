@@ -75,7 +75,7 @@ const SECTIONS = [
     body: [
       [
         "Xem, sửa hoặc xoá hồ sơ bé, nhân vật gia đình và truyện bất cứ lúc nào trong ứng dụng.",
-        "Bật / tắt giọng đọc cho từng truyện; quyết định truyện nào được đưa lên giá sách của bé.",
+        "Bật / tắt giọng đọc cho từng truyện; quyết định truyện nào được đưa vào tủ sách của bé.",
         "Yêu cầu xoá tài khoản hoặc xuất dữ liệu bằng cách liên hệ nhóm phát triển.",
       ],
     ],
