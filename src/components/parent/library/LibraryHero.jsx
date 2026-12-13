@@ -1,4 +1,4 @@
-import { BookOpen, PlusCircle, Search, Sparkles } from "lucide-react";
+import { PlusCircle, Search, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CASEL_OPTIONS } from "../../../constants/casel";
 import { ROUTES } from "../../../constants/routes";
@@ -21,9 +21,6 @@ function LibraryHero({ childName, counts, search, onSearchChange, competency, on
 
       <div className="relative flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <p className="mb-1 inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wider text-primary-dark uppercase">
-            <BookOpen size={14} /> Giá sách của bé
-          </p>
           <h1 className="text-3xl">Tủ sách của {childName}</h1>
           <p className="mt-1 text-navy/70">
             Truyện ba mẹ đã tạo và xem lại, cùng truyện mua từ chợ — bé mở đọc trong Chế độ Trẻ Em

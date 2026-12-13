@@ -75,7 +75,7 @@ function MarketplacePage() {
         <h1 className="text-3xl">Truyện từ các gia đình khác</h1>
         <p className="mt-1 max-w-2xl text-navy/70">
           Mọi truyện đều được chuyên gia đọc và duyệt từng trang trước khi đăng bán. Mua xong, truyện vào
-          giá sách để bé đọc ngay.
+          tủ sách để bé đọc ngay.
         </p>
 
         <div className="relative mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">

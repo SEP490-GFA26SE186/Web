@@ -35,9 +35,9 @@ test("TC-WF01-E2E DS-01a: ke chuyen nha minh -> AI viet -> tranh -> hoan tat -> 
   // Hoan tat -> giong doc -> dua len gia sach cua Bin
   await page.getByRole("button", { name: "Hoàn tất" }).click();
   await expect(page.getByRole("heading", { name: "Giọng đọc đã sẵn sàng" })).toBeVisible({ timeout: 120_000 });
-  const shelf = page.locator("div.card", { has: page.getByRole("heading", { name: "Giá sách của bé" }) });
-  await shelf.getByRole("button", { name: "Đưa lên giá" }).click();
-  await expect(page.getByText("Đã đưa lên giá sách của Bin")).toBeVisible();
+  const shelf = page.locator("div.card", { has: page.getByRole("heading", { name: "Tủ sách của bé" }) });
+  await shelf.getByRole("button", { name: "Thêm vào tủ" }).click();
+  await expect(page.getByText("Đã đưa vào tủ sách của Bin")).toBeVisible();
   expect((await getStory(api, storyId)).readiness.ready).toBe(true);
 });
 
@@ -102,9 +102,9 @@ test("TC-WF03-E2E DS-03a: mua bang VietQR -> thu vien -> nguoi ban rut tien -> A
   await bp.waitForURL(/localhost:3199\/checkout\//);
   await bp.getByRole("button", { name: "Thanh toán", exact: true }).click();
   await expect(bp.getByText("Mua truyện thành công")).toBeVisible();
-  await bp.getByRole("link", { name: "Đưa lên giá sách cho bé" }).click();
-  await bp.getByRole("button", { name: "Đưa lên giá" }).first().click();
-  await expect(bp.getByText("Đã đưa lên giá của Bin")).toBeVisible();
+  await bp.getByRole("link", { name: "Đưa vào tủ sách cho bé" }).click();
+  await bp.getByRole("button", { name: "Thêm vào tủ" }).first().click();
+  await expect(bp.getByText("Đã đưa vào tủ sách của Bin")).toBeVisible();
   await bp.goto("/parent/library");
   await expect(bp.getByText(listing.title).first()).toBeVisible();
 

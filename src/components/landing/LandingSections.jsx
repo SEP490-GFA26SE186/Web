@@ -187,7 +187,7 @@ export function StepsSection() {
         <SectionHeader
           eyebrow="Cách hoạt động"
           title="3 bước để có một truyện riêng cho con"
-          desc="Ba mẹ kể tình huống, AI viết giúp trong vài phút, ba mẹ xem lại — rồi đưa lên giá sách cho bé nghe."
+          desc="Ba mẹ kể tình huống, AI viết giúp trong vài phút, ba mẹ xem lại — rồi đưa vào tủ sách cho bé nghe."
         />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:gap-8">
           {STEPS.map((s, i) => {

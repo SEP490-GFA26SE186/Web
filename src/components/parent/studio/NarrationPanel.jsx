@@ -2,7 +2,7 @@ import { AlertTriangle, CheckCircle2, Loader2, RotateCcw, Volume2 } from "lucide
 import { narrationState } from "./narrationState";
 
 // Giọng đọc kể truyện (story.narration + story.readiness từ GET /stories/:id).
-// Chỉ hiện sau khi ba mẹ bấm hoàn tất và truyện bật giọng đọc. Truyện chỉ lên giá sách cho bé
+// Chỉ hiện sau khi ba mẹ bấm hoàn tất và truyện bật giọng đọc. Truyện chỉ vào tủ sách cho bé
 // khi đủ giọng đọc khớp chữ hiện tại.
 function NarrationPanel({ story, onRetry, retrying }) {
   const state = narrationState(story);

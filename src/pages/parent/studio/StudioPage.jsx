@@ -132,7 +132,7 @@ function StudioPage() {
                 </div>
                 <ChevronRight className="shrink-0 text-navy/40" />
               </Link>
-              {/* Chỉ truyện đã hoàn tất mới đưa lên giá được; hộp tự báo nếu giọng đọc chưa xong. */}
+              {/* Chỉ truyện đã hoàn tất mới đưa vào tủ sách được; hộp tự báo nếu giọng đọc chưa xong. */}
               {story.reviewedAt && (
                 <Button variant="secondary" size="sm" icon={BookPlus} onClick={() => setShelfStory(story)} className="w-full shrink-0 sm:w-auto">
                   Thêm vào tủ sách

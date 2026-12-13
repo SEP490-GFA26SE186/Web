@@ -1,4 +1,4 @@
-// Lỗi giá sách của bé (bookshelf.service.js, bookshelf.validation.js của BE).
+// Lỗi tủ sách của bé (bookshelf.service.js, bookshelf.validation.js của BE).
 const PICK_CHILD = "Ba mẹ chọn bé trước nhé";
 const BAD_PAGE = "Số trang chưa hợp lệ";
 

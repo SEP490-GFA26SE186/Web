@@ -91,7 +91,7 @@ function LibraryContent({ childId, childName }) {
       <section id="library-collection" className="scroll-mt-24">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-2xl">Truyện trên giá sách</h2>
+            <h2 className="text-2xl">Truyện trong tủ sách</h2>
             <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold text-navy/70">
               {data?.pagination.total ?? "…"} Truyện
             </span>

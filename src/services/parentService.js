@@ -21,7 +21,7 @@ export const getCreditHistory = async (params) => (await call(api.get("/subscrip
 
 /**
  * Truyện riêng đã tạo xong nhưng ba mẹ chưa xem lại (stories.status = ready, reviewed_at = null).
- * Bắt buộc xem lại trước khi đưa lên giá sách của bé.
+ * Bắt buộc xem lại trước khi đưa vào tủ sách của bé.
  * Mỗi truyện: { id, title, topic{ title, competency }, mode: "ai"|"manual", length, pageCount, checkpointCount, … }
  */
 export const getPendingDrafts = async () =>

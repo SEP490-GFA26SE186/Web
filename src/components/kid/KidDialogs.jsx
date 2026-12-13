@@ -37,7 +37,7 @@ export function StoryCompleteDialog({ childName, onReadAgain, onBookshelf }) {
         {childName} đã đọc xong truyện rồi!
       </h4>
       <p className="mt-2 text-navy/70">
-        Con muốn đọc lại từ đầu hay chọn truyện khác trên giá sách?
+        Con muốn đọc lại từ đầu hay chọn truyện khác trong tủ sách?
       </p>
       <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row">
         <button

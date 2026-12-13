@@ -76,7 +76,7 @@ export const useAiPricing = () =>
 /** 6 giọng đọc + đoạn nghe thử (link có chữ ký, sống ~1 giờ → làm mới sau 30 phút). */
 export const useVoices = () => useQuery({ queryKey: ["stories", "voices"], queryFn: getVoices, staleTime: 30 * 60_000 });
 
-/** Đổi giọng đọc của truyện: truyện đã hoàn tất sẽ đọc lại → truyện tạm chưa sẵn sàng trên giá sách của bé. */
+/** Đổi giọng đọc của truyện: truyện đã hoàn tất sẽ đọc lại → truyện tạm chưa sẵn sàng trong tủ sách của bé. */
 export const useSetStoryVoice = (storyId) => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -216,7 +216,7 @@ export const useGenerateStory = (id) => {
 export const useShelfStatus = (storyId, { enabled = true } = {}) =>
   useQuery({ queryKey: ["studio", "shelf", storyId], queryFn: () => getShelfStatus(storyId), enabled: !!storyId && enabled });
 
-/** Thêm / bỏ truyện trên giá sách của một bé. */
+/** Thêm / bỏ truyện trong tủ sách của một bé. */
 export const useToggleShelf = (storyId) => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -254,7 +254,7 @@ const useEditorMutation = (storyId, mutationFn) => {
   });
 };
 
-/** Đổi ảnh bìa (sceneId = null → mặc định cảnh 1): bìa hiện ở studio, tủ sách, giá sách của bé, chợ truyện → làm mới hết. */
+/** Đổi ảnh bìa (sceneId = null → mặc định cảnh 1): bìa hiện ở studio, tủ sách của bé, chợ truyện → làm mới hết. */
 export const useSetStoryCover = (storyId) => {
   const queryClient = useQueryClient();
   return useMutation({

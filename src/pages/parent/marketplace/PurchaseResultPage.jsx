@@ -20,7 +20,7 @@ function PurchaseResultPage() {
   const view = !order
     ? null
     : order.status === "paid"
-      ? { icon: <CheckCircle2 size={48} className="text-secondary" />, title: "Mua truyện thành công", text: "Truyện đã thuộc về ba mẹ. Đưa lên giá sách để bé đọc nhé." }
+      ? { icon: <CheckCircle2 size={48} className="text-secondary" />, title: "Mua truyện thành công", text: "Truyện đã thuộc về ba mẹ. Đưa vào tủ sách để bé đọc nhé." }
       : order.status === "pending"
         ? { icon: <Clock size={48} className="text-primary" />, title: "Đang chờ xác nhận thanh toán", text: "Nếu ba mẹ đã chuyển khoản, hệ thống sẽ xác nhận trong ít phút." }
         : { icon: <XCircle size={48} className="text-danger" />, title: order.status === "cancelled" ? "Đã huỷ thanh toán" : "Đơn đã hết hạn", text: "Ba mẹ có thể mua lại bất cứ lúc nào." };
@@ -40,7 +40,7 @@ function PurchaseResultPage() {
         </>
       )}
       <Link to={listing ? ROUTES.PARENT.marketplaceListing(listing.id) : ROUTES.PARENT.MARKETPLACE} className="btn-primary justify-center">
-        {order?.status === "paid" ? "Đưa lên giá sách cho bé" : "Về Chợ truyện"}
+        {order?.status === "paid" ? "Đưa vào tủ sách cho bé" : "Về Chợ truyện"}
       </Link>
     </div>
   );

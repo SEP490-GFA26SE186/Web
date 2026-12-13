@@ -26,7 +26,7 @@ const SECTIONS = [
   {
     title: "Nội dung do AI hỗ trợ",
     body: [
-      "AI có thể viết chưa đúng ý hoặc chưa phù hợp với từng bé. Ba mẹ có trách nhiệm đọc lại và chỉnh sửa trước khi bấm hoàn tất; chỉ truyện đã hoàn tất mới lên giá sách của bé.",
+      "AI có thể viết chưa đúng ý hoặc chưa phù hợp với từng bé. Ba mẹ có trách nhiệm đọc lại và chỉnh sửa trước khi bấm hoàn tất; chỉ truyện đã hoàn tất mới vào tủ sách của bé.",
       "Không yêu cầu AI viết nội dung bạo lực, đáng sợ, phân biệt đối xử hoặc chứa thông tin cá nhân của người khác. Hệ thống tự chặn các từ khoá không phù hợp.",
     ],
   },
@@ -51,7 +51,7 @@ const SECTIONS = [
   {
     title: "Mua truyện và hoàn tiền",
     body: [
-      "Mua truyện là mua quyền đọc trong gia đình: truyện được đưa lên giá sách của các bé trong tài khoản. Không sao chép, phát tán lại nội dung truyện.",
+      "Mua truyện là mua quyền đọc trong gia đình: truyện được đưa vào tủ sách của các bé trong tài khoản. Không sao chép, phát tán lại nội dung truyện.",
       `Ba mẹ có thể yêu cầu hoàn tiền trong ${N.refundWindowDays} ngày kể từ lúc thanh toán, ở mục Lịch sử thanh toán. Khi được duyệt, tiền được chuyển trả vào tài khoản đã thanh toán và quyền đọc truyện (hoặc gói) bị thu hồi.`,
       "Truyện bị tạm gỡ để kiểm tra lại sẽ tạm không đọc được cho đến khi có quyết định.",
     ],
