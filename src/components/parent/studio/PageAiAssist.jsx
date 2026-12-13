@@ -113,14 +113,13 @@ function PageAiAssist({ storyId, pageId, currentText, disabled, onSuggest, onClo
           )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-navy/55">
-              {q ? `Còn ${q.remaining} lượt hôm nay` : quota.isLoading ? "Đang tải số lượt…" : ""}
-              {" · "}
-              {instruction.length}/{MAX}
+              {q ? `Còn ${q.remaining} lượt hôm nay · ` : quota.isError ? "Không tải được số lượt · " : ""}
+              {instruction.length}/{MAX} ký tự
             </span>
             <button
               type="button"
               onClick={submit}
-              disabled={busy || !instruction.trim() || !q}
+              disabled={busy || !instruction.trim()}
               className="btn-primary disabled:opacity-60"
             >
               {rewrite.isPending ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
