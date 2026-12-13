@@ -151,6 +151,7 @@ function StoryEditorPage() {
   const editor = useStoryEditor(storyId);
   const creditBalance = useAuthStore((s) => s.user?.wallet?.creditBalance);
   const [gaps, setGaps] = useState({});
+  const [confirmDrift, setConfirmDrift] = useState(false);
   const [addingAfter, setAddingAfter] = useState(null);
   const voice = narrationState(story);
 
@@ -208,6 +209,14 @@ function StoryEditorPage() {
         toast.error(err.errors?.[0]?.message || err.message);
       },
     });
+
+  // Trang ngay truoc diem dung da khac nhieu so voi ban AI: chi nhac (hop xac nhan), khong chan.
+  const driftPages = story.pages.filter((p) => p.drift);
+  const requestFinish = () => (driftPages.length ? setConfirmDrift(true) : finish());
+  const reviewDrift = () => {
+    setConfirmDrift(false);
+    document.getElementById(`page-${driftPages[0].id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   const finish = () =>
     editor.review.mutate(undefined, {
@@ -410,6 +419,7 @@ function StoryEditorPage() {
                 <PageEditor
                   key={`${page.id}:${page.contentText}`}
                   page={page}
+                  storyId={isCustom ? undefined : story.id}
                   characters={characters}
                   disabled={busy}
                   gap={gaps[`pages.${page.id}`]}
@@ -506,7 +516,7 @@ function StoryEditorPage() {
                   {editor.retryNarration.isPending ? <Loader2 size={18} className="animate-spin" /> : <RotateCcw size={18} />} Thử lại
                 </button>
               )}
-              <button type="button" onClick={finish} disabled={editor.review.isPending || busy} className="btn-primary whitespace-nowrap disabled:opacity-60">
+              <button type="button" onClick={requestFinish} disabled={editor.review.isPending || busy} className="btn-primary whitespace-nowrap disabled:opacity-60">
                 {editor.review.isPending ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
                 Hoàn tất
               </button>
@@ -514,6 +524,19 @@ function StoryEditorPage() {
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmDrift}
+        onClose={reviewDrift}
+        onConfirm={() => {
+          setConfirmDrift(false);
+          finish();
+        }}
+        tone="warning"
+        title="Vẫn hoàn tất truyện?"
+        description={`Còn ${driftPages.length} trang đứng ngay trước câu hỏi đã khác nhiều so với bản AI viết, câu hỏi có thể không còn khớp với truyện. Ba mẹ có thể nhờ AI sửa trang đó cho khớp.`}
+        confirmLabel="Vẫn hoàn tất"
+        cancelLabel="Xem lại"
+      />
     </div>
   );
 }

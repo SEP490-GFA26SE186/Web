@@ -9,6 +9,7 @@ const AI_LABELS = {
   character_portrait: "Vẽ chân dung",
   scene_image: "Vẽ tranh cảnh",
   narration: "Giọng đọc",
+  page_rewrite_pack: "Mua thêm lượt nhờ AI sửa trang",
 };
 
 /** Một dòng sổ cái → câu dễ hiểu cho phụ huynh. */

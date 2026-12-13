@@ -1,10 +1,11 @@
-import { Check, Coins, Crown, Gift, Loader2, Users } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Check, ChevronRight, Coins, Crown, Gift, Loader2, ReceiptText, Users } from "lucide-react";
 import CreditHistory from "../../../components/parent/billing/CreditHistory";
-import PaymentHistory from "../../../components/parent/billing/PaymentHistory";
 import { useCheckoutPlan, usePlans } from "../../../hooks/useBilling";
 import { TIER_LABELS, useParentProfile, useSubscription } from "../../../hooks/useParent";
 import { useAiPricing } from "../../../hooks/useStudio";
 import { AI_LENGTHS } from "../../../constants/story";
+import { ROUTES } from "../../../constants/routes";
 import { toast } from "../../../stores/toastStore";
 import { formatNumber } from "../../../utils/format";
 
@@ -138,7 +139,14 @@ function BillingPage() {
       <p className="text-xs text-navy/50">
         Thanh toán bằng chuyển khoản ngân hàng hoặc quét mã VietQR. Credit không quy đổi thành tiền; gói credit đã mua không huỷ và không hoàn tiền.
       </p>
-      <PaymentHistory />
+      <Link to={ROUTES.PARENT.ORDERS} className="card flex items-center gap-3 p-4 transition hover:shadow-mid">
+        <ReceiptText size={20} className="shrink-0 text-primary" />
+        <span className="flex-1">
+          <span className="block font-bold">Đơn mua & hoàn tiền</span>
+          <span className="block text-sm text-navy/60">Lịch sử thanh toán; yêu cầu hoàn tiền truyện mua trên Chợ.</span>
+        </span>
+        <ChevronRight size={18} className="text-navy/40" />
+      </Link>
       <CreditHistory />
     </div>
   );

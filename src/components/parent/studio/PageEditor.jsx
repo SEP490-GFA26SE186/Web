@@ -1,19 +1,27 @@
 import { useState } from "react";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2, RotateCcw, Sparkles, Trash2 } from "lucide-react";
 import { fillNames } from "../../../utils/storyNames";
 import { Badge } from "../../ui";
 import SaveBar from "./SaveBar";
+import PageAiAssist from "./PageAiAssist";
 
 export const fieldClass =
   "w-full rounded-2xl border-[1.5px] border-outline bg-white px-4 py-3 outline-none transition placeholder:text-navy/40 focus:border-secondary focus:ring-[3px] focus:ring-secondary/15 disabled:bg-surface";
 
 const wordCount = (text) => text.trim().split(/\s+/).filter(Boolean).length;
 
-/** Sửa chữ một trang. Hiện tên thật thay token; lưu gửi chữ có tên, BE tự đổi lại thành token. */
-function PageEditor({ page, characters, disabled, gap, warning, onSave, saving, onDelete, deleting }) {
+/**
+ * Sửa chữ một trang. Hiện tên thật thay token; lưu gửi chữ có tên, BE tự đổi lại thành token.
+ * Truyện AI (`storyId` có giá trị): nút "Nhờ AI sửa trang này", "Khôi phục bản AI", và dòng nhắc khi trang
+ * ngay trước điểm dừng đã khác nhiều so với bản AI (`page.drift`).
+ */
+function PageEditor({ page, characters, disabled, gap, warning, onSave, saving, onDelete, deleting, storyId }) {
   const original = fillNames(page.contentText, characters);
   const [text, setText] = useState(original);
+  const [assistOpen, setAssistOpen] = useState(false);
   const dirty = text !== original;
+  const aiText = page.aiOriginalText ? fillNames(page.aiOriginalText, characters) : null;
+  const canRestore = !!storyId && aiText != null && aiText !== text;
 
   return (
     <article
@@ -57,6 +65,44 @@ function PageEditor({ page, characters, disabled, gap, warning, onSave, saving, 
       />
       {gap && <p className="text-sm font-semibold text-danger">{gap}</p>}
       {!gap && warning && <p className="text-sm font-semibold text-amber-700">{warning}</p>}
+      {!gap && !warning && page.drift && !dirty && (
+        <p className="text-sm font-semibold text-amber-700">
+          Trang này đã khác nhiều so với bản AI viết, câu hỏi sau trang có thể không còn khớp. Ba mẹ có thể nhờ AI sửa lại
+          cho khớp.
+        </p>
+      )}
+      {storyId && (assistOpen ? (
+        <PageAiAssist
+          storyId={storyId}
+          pageId={page.id}
+          currentText={text}
+          disabled={disabled || saving}
+          onSuggest={setText}
+          onClose={() => setAssistOpen(false)}
+          fieldClass={fieldClass}
+        />
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setAssistOpen(true)}
+            disabled={disabled || !text.trim()}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-secondary/40 px-3 py-1.5 text-sm font-semibold text-secondary-dark transition hover:bg-secondary/10 disabled:pointer-events-none disabled:opacity-50"
+          >
+            <Sparkles size={15} /> Nhờ AI sửa trang này
+          </button>
+          {canRestore && (
+            <button
+              type="button"
+              onClick={() => setText(aiText)}
+              disabled={disabled}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-navy/60 transition hover:bg-surface hover:text-navy disabled:pointer-events-none disabled:opacity-50"
+            >
+              <RotateCcw size={15} /> Khôi phục bản AI
+            </button>
+          )}
+        </div>
+      ))}
       <SaveBar dirty={dirty} saving={saving} disabled={disabled} onSave={() => onSave(text)} onReset={() => setText(original)} label="Lưu trang" />
     </article>
   );

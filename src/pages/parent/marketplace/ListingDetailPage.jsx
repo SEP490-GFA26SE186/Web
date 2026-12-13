@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Bot, Check, ChevronRight, FileText, Loader2, ShieldCheck, ShoppingCart, Star, Store, Type, Volume2 } from "lucide-react";
+import { ArrowLeft, Bot, Check, ChevronRight, FileText, Loader2, ShieldCheck, ShoppingCart, Star, Store, Type, Undo2, Volume2 } from "lucide-react";
+import RefundModal from "../../../components/parent/billing/RefundModal";
+import { refundState } from "../../../components/parent/billing/refundMeta";
 import CaselTag from "../../../components/parent/library/CaselTag";
 import { coverOf } from "../../../components/parent/library/storyMeta";
 import StoryCover from "../../../components/parent/StoryCover";
@@ -7,10 +10,35 @@ import ListingReviews from "../../../components/parent/marketplace/ListingReview
 import ReportListingButton from "../../../components/parent/marketplace/ReportListingButton";
 import ShelfChildList from "../../../components/parent/studio/ShelfChildList";
 import { ROUTES } from "../../../constants/routes";
+import { purchaseByListing, useMyOrders } from "../../../hooks/useBilling";
 import { useCheckoutListing, useListing } from "../../../hooks/useMarketplace";
 import { useShelfStatus, useToggleShelf } from "../../../hooks/useStudio";
 import { toast } from "../../../stores/toastStore";
 import { formatListingPrice, formatNumber } from "../../../utils/format";
+
+/** Truyện đã mua (có phí): trạng thái hoàn tiền + nút mở hộp yêu cầu khi còn hạn. */
+function OwnedRefund({ listingId }) {
+  const [open, setOpen] = useState(false);
+  const { data } = useMyOrders();
+  const item = purchaseByListing(data).get(listingId)?.item;
+  const state = refundState(item);
+  if (!state || state.key === "none") return null;
+  if (state.key !== "open") {
+    return (
+      <Link to={ROUTES.PARENT.ORDERS} className="text-sm text-navy/60 hover:underline">
+        Hoàn tiền: {state.label}
+      </Link>
+    );
+  }
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-outline px-4 py-2 text-sm font-bold text-navy/80 transition hover:border-primary hover:text-primary-dark">
+        <Undo2 size={15} /> Hoàn tiền <span className="font-normal text-navy/55">({state.label})</span>
+      </button>
+      <RefundModal item={item} open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}
 
 /** Truyện đã có: đưa lên giá sách của từng bé (bản đăng bán dùng nguyên trạng, tên chung). */
 function OwnedShelf({ storyId }) {
@@ -72,7 +100,10 @@ function ListingDetailPage() {
                 {l.hasNarration ? <Volume2 size={12} /> : <Type size={12} />} {l.hasNarration ? "Có giọng đọc" : "Chỉ có chữ — ba mẹ đọc cùng bé"}
               </span>
             </div>
-            <h1 className="text-3xl">{l.title}</h1>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="text-3xl">{l.title}</h1>
+              {!l.isMine && <ReportListingButton listing={l} />}
+            </div>
             {l.description && <p className="text-navy/70">{l.description}</p>}
           </div>
         </div>
@@ -121,9 +152,12 @@ function ListingDetailPage() {
           <p className="font-semibold text-navy/60">Đây là truyện ba mẹ đăng bán.</p>
         ) : l.owned ? (
           <div className="space-y-2">
-            <p className="flex items-center gap-1 font-bold text-secondary-dark">
-              <Check size={18} /> Ba mẹ đã có truyện này
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-1 font-bold text-secondary-dark">
+                <Check size={18} /> Ba mẹ đã có truyện này
+              </p>
+              {!free && <OwnedRefund listingId={l.id} />}
+            </div>
             <OwnedShelf storyId={l.publishedStoryId} />
           </div>
         ) : (
@@ -131,11 +165,6 @@ function ListingDetailPage() {
             {checkout.isPending ? <Loader2 size={20} className="animate-spin" /> : <ShoppingCart size={20} />}
             {free ? "Nhận miễn phí" : `Mua ${formatListingPrice(l.priceVnd)}`}
           </button>
-        )}
-        {!l.isMine && (
-          <div className="border-t border-outline pt-3">
-            <ReportListingButton listingId={l.id} />
-          </div>
         )}
       </article>
       <ListingReviews listing={l} />

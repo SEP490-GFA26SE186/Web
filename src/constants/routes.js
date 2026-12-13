@@ -15,6 +15,7 @@ export const ROUTES = {
     EQ_JOURNEY: "/parent/eq-journey",
     MARKETPLACE: "/parent/marketplace",
     BILLING: "/parent/billing",
+    ORDERS: "/parent/orders",
     SELLING: "/parent/selling",
     marketplaceListing: (listingId) => `/parent/marketplace/${listingId}`,
     marketplaceSeller: (sellerId) => `/parent/marketplace/sellers/${sellerId}`,

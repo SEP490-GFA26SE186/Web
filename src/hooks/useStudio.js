@@ -27,6 +27,9 @@ import {
   removeFromShelf,
   updateCheckpoint,
   updatePage,
+  rewritePage,
+  getRewriteQuota,
+  buyRewritePack,
 } from "../services/storyService";
 import { getMe } from "../services/authService";
 import useAuthStore from "../stores/authStore";
@@ -38,6 +41,7 @@ export const studioKeys = {
   story: (id) => ["studio", "story", id],
   generation: (id) => ["studio", "generation", id],
   characters: ["studio", "characters"],
+  rewriteQuota: ["studio", "rewrite-quota"],
 };
 
 const ACTIVE = new Set(["queued", "processing"]);
@@ -277,3 +281,33 @@ export const useStoryEditor = (storyId) => ({
   review: useEditorMutation(storyId, () => reviewStory(storyId)),
   retryNarration: useEditorMutation(storyId, () => retryNarration(storyId)),
 });
+
+// ---- Nhờ AI sửa trang ----
+
+/** Lượt nhờ AI sửa trang còn lại hôm nay (chỉ tải khi truyện do AI viết). */
+export const useRewriteQuota = (enabled = true) =>
+  useQuery({ queryKey: studioKeys.rewriteQuota, queryFn: getRewriteQuota, enabled, staleTime: 30_000 });
+
+/** Gợi ý của AI cho một trang; cập nhật số lượt ngay từ phản hồi. Lỗi 429 → tải lại số lượt. */
+export const useRewritePage = (storyId) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ pageId, instruction, currentText }) => rewritePage(storyId, pageId, { instruction, currentText }),
+    onSuccess: (data) => queryClient.setQueryData(studioKeys.rewriteQuota, data.pageRewrite),
+    onError: (err) => {
+      if (err.status === 429) queryClient.invalidateQueries({ queryKey: studioKeys.rewriteQuota });
+    },
+  });
+};
+
+/** Mua gói lượt bằng credit → cập nhật số lượt và số credit trên topbar. */
+export const useBuyRewritePack = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: buyRewritePack,
+    onSuccess: (data) => {
+      queryClient.setQueryData(studioKeys.rewriteQuota, data.pageRewrite);
+      refreshCredit(queryClient);
+    },
+  });
+};
