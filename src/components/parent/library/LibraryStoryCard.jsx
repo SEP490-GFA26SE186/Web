@@ -4,6 +4,7 @@ import { STORY_LENGTH_LABELS } from "../../../constants/casel";
 import { ROUTES } from "../../../constants/routes";
 import StoryCover from "../StoryCover";
 import CaselTag from "./CaselTag";
+import StoryMarketMenu from "./StoryMarketMenu";
 import { actionStyles, coverOf, getPrimaryAction, getProgressLabel, getReadingStatus } from "./storyMeta";
 
 const actionIcons = { replay: RotateCcw, book: BookOpen };
@@ -57,7 +58,8 @@ function LibraryStoryCard({ story }) {
 
   return (
     <article className="group card flex flex-col justify-between p-4 transition duration-300 hover:-translate-y-1 hover:shadow-high">
-      <div>
+      <div className="relative">
+        <StoryMarketMenu story={story} className="absolute top-2 right-2 z-10" />
         <StoryCover
           cover={coverOf(story)}
           title={story.title}

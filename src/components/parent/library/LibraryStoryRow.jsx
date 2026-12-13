@@ -1,5 +1,6 @@
 import StoryCover from "../StoryCover";
 import CaselTag from "./CaselTag";
+import StoryMarketMenu from "./StoryMarketMenu";
 import { KindBadge, StoryAction, StoryFacts } from "./LibraryStoryCard";
 import { coverOf, getProgressLabel } from "./storyMeta";
 
@@ -28,8 +29,11 @@ function LibraryStoryRow({ story }) {
         </div>
       </div>
 
-      <div className="sm:w-44">
-        <StoryAction story={story} compact />
+      <div className="flex items-center gap-2 sm:w-52">
+        <div className="flex-1">
+          <StoryAction story={story} compact />
+        </div>
+        <StoryMarketMenu story={story} />
       </div>
     </article>
   );

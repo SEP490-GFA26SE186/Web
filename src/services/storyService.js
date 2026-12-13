@@ -94,6 +94,20 @@ export const getGeneration = async (id) => (await call(api.get(`/stories/${id}/g
 export const updatePage = async (storyId, pageId, contentText) =>
   (await call(api.put(`/stories/${storyId}/pages/${pageId}`, { contentText }))).data.story;
 
+/**
+ * Nhờ AI sửa một trang (chỉ truyện AI). Trả gợi ý, KHÔNG tự lưu:
+ * { status: "ok", text, pageRewrite } | { status: "refused", reason, pageRewrite }.
+ * currentText = chữ đang thấy trong ô (có thể chưa lưu).
+ */
+export const rewritePage = async (storyId, pageId, { instruction, currentText }) =>
+  (await call(api.post(`/stories/${storyId}/pages/${pageId}/rewrite`, { instruction, currentText }))).data;
+
+/** Lượt nhờ AI sửa trang hôm nay: { freePerDay, packSize, packCost, remaining }. */
+export const getRewriteQuota = async () => (await call(api.get("/stories/page-rewrite/quota"))).data.pageRewrite;
+
+/** Mua thêm một gói lượt (chỉ khi đã hết lượt) → { pageRewrite, creditBalance }. */
+export const buyRewritePack = async () => (await call(api.post("/stories/page-rewrite/packs"))).data;
+
 export const createPage = async (storyId) => (await call(api.post(`/stories/${storyId}/pages`, {}))).data.story;
 
 export const deletePage = async (storyId, pageId) =>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight, BookMarked, House, Image as ImageIcon, Loader2, PenLine, Plus, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, BookMarked, Check, House, Image as ImageIcon, Loader2, PenLine, Plus, Sparkles } from "lucide-react";
 import Modal from "../../../components/common/Modal";
 import Switch from "../../../components/common/Switch";
 import CaselTag from "../../../components/parent/library/CaselTag";
@@ -253,13 +253,68 @@ function CreateStoryPage() {
 
   const pickEntry = (value) => {
     setEntry(value);
+    setStepIndex(0);
     setAnalysis(null);
     setError("");
     if (value === "manual") setUseAiImage(false);
   };
 
+  // ---- Wizard: mỗi lần một bước, khung tóm tắt bên cạnh ----
+  const [stepIndex, setStepIndex] = useState(0);
+  const steps = !entry
+    ? []
+    : [
+        entry === "family" ? { key: "story", label: "Kể chuyện" } : { key: "topic", label: "Chọn chuyện" },
+        { key: "characters", label: "Nhân vật" },
+        ...(isAi ? [{ key: "length", label: "Độ dài" }] : []),
+        { key: "settings", label: "Tên & giọng đọc" },
+        { key: "review", label: entry === "family" ? "Bé sẽ tập gì" : "Xem lại & tạo" },
+      ];
+  const step = steps[stepIndex]?.key;
+  const isLastBeforeReview = steps[stepIndex + 1]?.key === "review";
+
+  /** Lỗi chặn rời một bước (rỗng = qua được). Cùng điều kiện với `missing`, chia theo bước. */
+  const stepError = (key) => {
+    if (key === "topic") return entry === "topic" && !chosenTopicId ? "Ba mẹ chọn một chuyện mẫu nhé" : "";
+    if (key === "story") {
+      if (situationLength < SITUATION_MIN) return `Ba mẹ kể chuyện dài thêm một chút nhé (ít nhất ${SITUATION_MIN} ký tự)`;
+      if (situationLength > SITUATION_MAX) return `Lời kể tối đa ${SITUATION_MAX} ký tự`;
+      return "";
+    }
+    if (key === "characters") return selected.length === 0 ? "Ba mẹ chọn ít nhất một nhân vật nhé" : "";
+    if (key === "settings") return !title.trim() ? "Ba mẹ đặt tên cho truyện nhé" : "";
+    return "";
+  };
+
+  const showStep = (i) => {
+    setStepIndex(i);
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Quay lại bước trước: kết quả phân tích gắn với lời kể + nhân vật + độ dài → bỏ để phân tích lại
+  const goBack = (i) => {
+    if (i >= stepIndex) return;
+    setAnalysis(null);
+    showStep(i);
+  };
+
+  const goNext = async () => {
+    const err = stepError(step);
+    if (err) return setError(err);
+    if (isLastBeforeReview && entry === "family") {
+      if (await runAnalyze()) showStep(stepIndex + 1);
+      return;
+    }
+    showStep(stepIndex + 1);
+  };
+
+  /** Phân tích lời kể; true khi có kết quả (wizard mới sang bước "Bé sẽ tập gì"). */
   const runAnalyze = async (subSkillIds) => {
-    if (missing) return setError(missing);
+    if (missing) {
+      setError(missing);
+      return false;
+    }
     setError("");
     try {
       const result = await analyze.mutateAsync({
@@ -269,8 +324,10 @@ function CreateStoryPage() {
         ...(subSkillIds?.length && { subSkillIds }),
       });
       setAnalysis(result);
+      return true;
     } catch (err) {
       setError(familyError(err));
+      return false;
     } finally {
       setPicking(false);
     }
@@ -532,10 +589,7 @@ function CreateStoryPage() {
         <Button
           size="lg"
           variant="ghost"
-          onClick={() => {
-            setAnalysis(null);
-            setError("");
-          }}
+          onClick={() => goBack(0)}
           disabled={busy}
         >
           Sửa lời kể
@@ -553,8 +607,62 @@ function CreateStoryPage() {
     </section>
   );
 
+  // Khung tóm tắt cạnh wizard: lựa chọn hiện tại + credit (dưới form khi màn hẹp)
+  const nameOf = (id) => (characters.data ?? []).find((c) => c.id === id)?.name;
+  const topicTitle = (topics.data ?? []).find((t) => t.id === chosenTopicId)?.title;
+  const lengthMeta = AI_LENGTHS.find((l) => l.value === length);
+  const voiceText = !useTts ? "Tắt" : voice ? voiceLabel(voice) : suggestedVoice ? `Giọng của ${mainChild.name}` : "Giọng mặc định";
+  const summaryRows = [
+    entry === "family"
+      ? ["Câu chuyện", situation.trim() || "—"]
+      : ["Chuyện mẫu", topicTitle ?? (entry === "topic" ? "—" : "Không chọn")],
+    ["Nhân vật", selected.length ? [mainId, ...selected.filter((id) => id !== mainId)].map((id) => (id === mainId ? `${nameOf(id)} (chính)` : nameOf(id))).join(", ") : "—"],
+    ...(isAi ? [["Độ dài", lengthMeta ? `${lengthMeta.label} · ${priceOf(length)?.pages ?? lengthMeta.pages} trang` : "—"]] : []),
+    ["Tên truyện", title.trim() || "—"],
+    ["Giọng đọc", voiceText],
+    ...(isAi ? [["Tranh AI", useAiImage ? "Bật" : "Tắt"]] : []),
+  ];
+  const summary = (
+    <aside className="card space-y-4 p-5 lg:sticky lg:top-6" aria-label="Tóm tắt truyện">
+      <h2 className="text-lg">Truyện của ba mẹ</h2>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
+        {summaryRows.map(([label, value]) => (
+          <div key={label} className="contents">
+            <dt className="text-navy/65">{label}</dt>
+            <dd className="line-clamp-2 font-semibold break-words">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {isAi ? (
+        <div className="space-y-1.5 rounded-2xl bg-primary-tint/60 p-4 text-sm">
+          <div className="flex justify-between gap-3">
+            <span>AI viết chữ</span>
+            <span className="font-bold">{cost == null ? "…" : `${cost} credit`}</span>
+          </div>
+          {imagesMax > 0 && (
+            <div className="flex justify-between gap-3">
+              <span>Tranh AI</span>
+              <span className="font-bold">tối đa {imagesMax} credit</span>
+            </div>
+          )}
+          {afterCost != null && (
+            <div className="flex justify-between gap-3 border-t border-primary/20 pt-1.5">
+              <span>Số dư sau khi viết</span>
+              <span className={`font-bold ${notEnough ? "text-danger" : "text-primary-dark"}`}>
+                {creditBalance} → {afterCost} credit
+              </span>
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className="rounded-2xl bg-surface p-4 text-sm">Truyện tự viết không dùng credit.</p>
+      )}
+      <p className="text-xs text-navy/65">Chưa trừ credit cho tới bước cuối. Nếu AI viết lỗi, credit được hoàn lại.</p>
+    </aside>
+  );
+
   return (
-    <div className="mx-auto max-w-3xl space-y-5 pb-10">
+    <div className="mx-auto max-w-6xl space-y-5 pb-10">
       <Link to={ROUTES.PARENT.STUDIO} className="group inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-sm font-semibold text-navy/60 transition hover:text-primary-dark">
         <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" /> Truyện của ba mẹ
       </Link>
@@ -588,170 +696,250 @@ function CreateStoryPage() {
         </section>
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-navy/[0.08] bg-white px-4 py-3">
-            <div className="flex items-center gap-3 text-sm">
-              {EntryIcon && (
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary-tint text-primary-dark">
-                  <EntryIcon size={18} />
-                </span>
-              )}
-              <span className="text-navy/60">
-                Cách tạo: <span className="font-bold text-navy">{entryMeta?.title}</span>
-              </span>
-            </div>
-            <Button variant="secondary" size="sm" onClick={() => pickEntry(null)} disabled={busy}>
-              Đổi cách tạo
-            </Button>
-          </div>
-
-          {entry === "family" && analysis ? (
-            confirmView
-          ) : (
-            <>
-              {entry === "family" ? situationSection : topicSection}
-
-              <Section step={2} title="Chọn nhân vật" hint={`Chọn tối đa ${maxCharacters} nhân vật xuất hiện trong truyện và một nhân vật chính (thường là bé).`}>
-                {characters.isLoading && <Loader2 className="animate-spin text-primary" />}
-                <div role="group" aria-label="Nhân vật trong truyện" className="grid gap-3 sm:grid-cols-2">
-                  {characterChoices.map((c) => (
-                    <ChoiceCard
-                      key={c.id}
-                      multiple
-                      compact
-                      selected={selected.includes(c.id)}
-                      disabled={atMax && !selected.includes(c.id)}
-                      onClick={() => toggleCharacter(c.id)}
-                      aria-label={`Chọn ${c.name}`}
-                      title={
-                        <span className="flex flex-wrap items-center gap-1.5">
-                          <CharacterThumb character={c} />
-                          {c.name}
-                          {c.childId && <span className="text-xs font-semibold text-secondary-dark">(con)</span>}
-                          {mainId === c.id && (
-                            <Badge tone="solidPrimary" size="sm">
-                              Nhân vật chính
-                            </Badge>
-                          )}
-                        </span>
-                      }
-                      description={<span className="line-clamp-2 text-xs">{c.appearance}</span>}
-                    />
-                  ))}
+          <ol aria-label="Các bước tạo truyện" className="flex flex-wrap gap-2">
+            <li>
+              <button
+                type="button"
+                onClick={() => pickEntry(null)}
+                disabled={busy}
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-navy/10 bg-white px-4 py-2 text-sm font-bold text-secondary-dark transition hover:border-primary/50 disabled:cursor-default"
+                title="Đổi cách tạo"
+              >
+                {EntryIcon && <EntryIcon size={16} aria-hidden="true" />} {entryMeta?.title} <span className="font-semibold text-navy/55">· Đổi</span>
+              </button>
+            </li>
+            {steps.map((s, i) => {
+              const done = i < stepIndex;
+              const current = i === stepIndex;
+              return (
+                <li key={s.key}>
                   <button
                     type="button"
-                    onClick={() => setShowNewCharacter(true)}
-                    className="group flex min-h-20 cursor-pointer items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-navy/20 bg-white/60 p-4 text-sm font-bold text-navy/60 transition duration-200 hover:border-primary hover:bg-primary-tint/40 hover:text-primary-dark active:scale-[0.99]"
+                    onClick={() => goBack(i)}
+                    disabled={!done || busy}
+                    aria-current={current ? "step" : undefined}
+                    className={`flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition ${
+                      current
+                        ? "bg-primary text-white shadow-low"
+                        : done
+                          ? "cursor-pointer border border-navy/10 bg-white text-secondary-dark hover:border-primary/50"
+                          : "bg-navy/[0.05] text-navy/55"
+                    }`}
                   >
-                    <span className="grid h-7 w-7 place-items-center rounded-full bg-navy/[0.06] transition group-hover:bg-primary group-hover:text-white">
-                      <Plus size={16} />
+                    <span
+                      className={`grid h-6 w-6 place-items-center rounded-full text-xs ${
+                        current ? "bg-white text-primary-dark" : done ? "bg-secondary-tint" : "bg-white"
+                      }`}
+                    >
+                      {done ? <Check size={14} aria-hidden="true" /> : i + 1}
                     </span>
-                    Thêm nhân vật
+                    {s.label}
                   </button>
-                </div>
-                {selected.length > 1 && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-surface/70 px-4 py-3">
-                    <span className="text-sm font-semibold">Nhân vật chính</span>
-                    <SegmentedControl
-                      value={mainId}
-                      onChange={setMainId}
-                      label="Nhân vật chính"
-                      size="sm"
-                      items={selected.map((id) => ({ value: id, label: (characters.data ?? []).find((c) => c.id === id)?.name ?? "…" }))}
-                    />
-                  </div>
-                )}
-              </Section>
+                </li>
+              );
+            })}
+          </ol>
 
-              {isAi && (
-                <Section step={3} title="Độ dài truyện" hint="AI viết cả truyện một lần, ba mẹ xem và sửa lại.">
-                  <div role="radiogroup" aria-label="Độ dài truyện" className="grid grid-cols-3 gap-3">
-                    {AI_LENGTHS.map((l) => (
-                      <ChoiceCard
-                        key={l.value}
-                        compact
-                        selected={length === l.value}
-                        onClick={() => setLength(l.value)}
-                        title={l.label}
-                        description={`${priceOf(l.value)?.pages ?? l.pages} trang`}
-                        footer={priceOf(l.value)?.credits != null && <span className="text-primary-dark">{priceOf(l.value).credits} credit</span>}
-                      />
-                    ))}
-                  </div>
-                </Section>
-              )}
-
-              <Section step={isAi ? 4 : 3} title="Thông tin truyện">
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold">Tên truyện</span>
-                  <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} className={fieldClass} placeholder="Nhập tên truyện" />
-                </label>
-                <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-4">
-                  <div>
-                    <p className="font-semibold">Giọng đọc kể truyện</p>
-                    <p className="text-xs text-navy/55">Đọc cả lời kể, câu hỏi, gợi ý và phản hồi cho bé</p>
-                  </div>
-                  <Switch checked={useTts} onChange={setUseTts} label="Giọng đọc kể truyện" />
-                </div>
-                {useTts && (
-                  <div className="space-y-2">
-                    <p className="text-sm font-semibold">Chọn giọng đọc</p>
-                    <VoicePicker
-                      value={voice}
-                      onChange={setVoice}
-                      defaultOption={suggestedVoice ? `Giọng đã chọn cho ${mainChild.name} (${voiceLabel(suggestedVoice)})` : "Giọng mặc định"}
-                      defaultHint={suggestedVoice ? "Theo cài đặt trong hồ sơ của bé" : "Đặt giọng riêng cho từng bé ở trang Bé nhà mình"}
-                    />
-                  </div>
-                )}
-                <div className={`flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 ${isAi ? "" : "opacity-60"}`}>
-                  <div>
-                    <p className="font-semibold">Tranh minh họa bằng AI</p>
-                    <p className="text-xs text-navy/55">
-                      {!isAi
-                        ? "Hiện chỉ dành cho truyện AI viết"
-                        : imageCosts
-                          ? `AI vẽ ${imageCosts.maxScenes > 1 ? `tối đa ${imageCosts.maxScenes} cảnh` : "cảnh"} (${imageCosts.scene} credit/cảnh)${
-                              missingPortraits ? ` + ${missingPortraits} chân dung còn thiếu (${imageCosts.characterPortrait} credit/chân dung)` : ""
-                            }, vẽ sau khi chữ xong`
-                          : "AI vẽ tranh cho từng cảnh sau khi viết xong chữ"}
-                    </p>
-                  </div>
-                  <Switch checked={isAi && useAiImage} onChange={setUseAiImage} label="Tranh minh họa bằng AI" disabled={!isAi} />
-                </div>
-                {imageNotice}
-              </Section>
-
-              <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
-                <div className="min-w-0 flex-1 text-sm text-navy/65">
-                  {!isAi ? (
-                    "Truyện tự viết không dùng credit và không tính vào báo cáo EQ."
-                  ) : entry === "family" ? (
-                    <>
-                      {costNote}
-                      <p className="mt-1">Bước tiếp theo chỉ đọc chuyện để xem bé sẽ tập gì — chưa trừ credit.</p>
-                    </>
-                  ) : (
-                    costNote
-                  )}
-                </div>
-                {entry === "family" ? (
-                  <Button size="lg" iconRight={ArrowRight} loading={analyze.isPending} onClick={() => runAnalyze()} disabled={busy}>
-                    Xem bé sẽ tập gì
-                  </Button>
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="min-w-0 space-y-5">
+              {step === "review" && entry === "family" ? (
+                analysis ? (
+                  confirmView
                 ) : (
-                  <Button size="lg" icon={Sparkles} loading={submitting} onClick={submit} disabled={busy || notEnough}>
-                    {isAi ? "Tạo & cho AI viết" : "Tạo truyện"}
-                  </Button>
-                )}
-                {analyze.isPending && (
-                  <p className="flex w-full items-center gap-2 rounded-2xl bg-secondary-tint px-4 py-2.5 text-sm font-semibold text-secondary-dark">
-                    <Loader2 size={16} className="animate-spin" /> Đang đọc chuyện của ba mẹ để tìm khoảnh khắc cho bé tập… thường mất 10–30 giây.
-                  </p>
-                )}
-                {error && <p className="w-full text-sm font-semibold text-danger">{error}</p>}
-              </div>
-            </>
-          )}
+                  <section className="card space-y-4 p-6">
+                    <h2 className="text-xl">Xem bé sẽ tập gì</h2>
+                    <p className="text-sm text-navy/65">AI đọc lại lời kể để tìm khoảnh khắc cho bé tập. Chưa trừ credit.</p>
+                    <Button size="lg" iconRight={ArrowRight} loading={analyze.isPending} onClick={() => runAnalyze()} disabled={busy}>
+                      Xem bé sẽ tập gì
+                    </Button>
+                    {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+                  </section>
+                )
+              ) : (
+                <>
+                  {step === "story" && situationSection}
+                  {step === "topic" && topicSection}
+
+                  {step === "characters" && (
+                    <Section step={stepIndex + 1} title="Chọn nhân vật" hint={`Chọn tối đa ${maxCharacters} nhân vật xuất hiện trong truyện và một nhân vật chính (thường là bé).`}>
+                      <p className="text-sm font-bold text-primary-dark">
+                        Đã chọn {selected.length}/{maxCharacters}
+                      </p>
+                      {characters.isLoading && <Loader2 className="animate-spin text-primary" />}
+                      <div role="group" aria-label="Nhân vật trong truyện" className="grid gap-3 sm:grid-cols-2">
+                        {characterChoices.map((c) => (
+                          <ChoiceCard
+                            key={c.id}
+                            multiple
+                            compact
+                            selected={selected.includes(c.id)}
+                            disabled={atMax && !selected.includes(c.id)}
+                            onClick={() => toggleCharacter(c.id)}
+                            aria-label={`Chọn ${c.name}`}
+                            title={
+                              <span className="flex flex-wrap items-center gap-1.5">
+                                <CharacterThumb character={c} />
+                                {c.name}
+                                {c.childId && <span className="text-xs font-semibold text-secondary-dark">(con)</span>}
+                                {mainId === c.id && (
+                                  <Badge tone="solidPrimary" size="sm">
+                                    Nhân vật chính
+                                  </Badge>
+                                )}
+                              </span>
+                            }
+                            description={<span className="line-clamp-2 text-xs">{c.appearance}</span>}
+                          />
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => setShowNewCharacter(true)}
+                          className="group flex min-h-20 cursor-pointer items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-navy/20 bg-white/60 p-4 text-sm font-bold text-navy/60 transition duration-200 hover:border-primary hover:bg-primary-tint/40 hover:text-primary-dark active:scale-[0.99]"
+                        >
+                          <span className="grid h-7 w-7 place-items-center rounded-full bg-navy/[0.06] transition group-hover:bg-primary group-hover:text-white">
+                            <Plus size={16} />
+                          </span>
+                          Thêm nhân vật
+                        </button>
+                      </div>
+                      {selected.length > 1 && (
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-surface/70 px-4 py-3">
+                          <span className="text-sm font-semibold">Nhân vật chính</span>
+                          <SegmentedControl
+                            value={mainId}
+                            onChange={setMainId}
+                            label="Nhân vật chính"
+                            size="sm"
+                            items={selected.map((id) => ({ value: id, label: (characters.data ?? []).find((c) => c.id === id)?.name ?? "…" }))}
+                          />
+                        </div>
+                      )}
+                    </Section>
+                  )}
+
+                  {step === "length" && (
+                    <Section step={stepIndex + 1} title="Độ dài truyện" hint="AI viết cả truyện một lần, ba mẹ xem và sửa lại.">
+                      <div role="radiogroup" aria-label="Độ dài truyện" className="grid grid-cols-3 gap-3">
+                        {AI_LENGTHS.map((l) => (
+                          <ChoiceCard
+                            key={l.value}
+                            compact
+                            selected={length === l.value}
+                            onClick={() => setLength(l.value)}
+                            title={l.label}
+                            description={`${priceOf(l.value)?.pages ?? l.pages} trang`}
+                            footer={priceOf(l.value)?.credits != null && <span className="text-primary-dark">{priceOf(l.value).credits} credit</span>}
+                          />
+                        ))}
+                      </div>
+                    </Section>
+                  )}
+
+                  {step === "settings" && (
+                    <Section step={stepIndex + 1} title="Tên truyện & giọng đọc">
+                      <label className="block">
+                        <span className="mb-1.5 block text-sm font-semibold">Tên truyện</span>
+                        <input
+                          value={title}
+                          onChange={(e) => {
+                            setTitle(e.target.value);
+                            setError("");
+                          }}
+                          maxLength={200}
+                          className={fieldClass}
+                          placeholder="Nhập tên truyện"
+                        />
+                      </label>
+                      <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-4">
+                        <div>
+                          <p className="font-semibold">Giọng đọc kể truyện</p>
+                          <p className="text-sm text-navy/65">Đọc cả lời kể, câu hỏi, gợi ý và phản hồi cho bé</p>
+                        </div>
+                        <Switch checked={useTts} onChange={setUseTts} label="Giọng đọc kể truyện" />
+                      </div>
+                      {useTts && (
+                        <div className="space-y-2">
+                          <p className="text-sm font-semibold">Chọn giọng đọc</p>
+                          <VoicePicker
+                            value={voice}
+                            onChange={setVoice}
+                            defaultOption={suggestedVoice ? `Giọng đã chọn cho ${mainChild.name} (${voiceLabel(suggestedVoice)})` : "Giọng mặc định"}
+                            defaultHint={suggestedVoice ? "Theo cài đặt trong hồ sơ của bé" : "Đặt giọng riêng cho từng bé ở trang Bé nhà mình"}
+                          />
+                        </div>
+                      )}
+                      <div className={`flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 ${isAi ? "" : "opacity-60"}`}>
+                        <div>
+                          <p className="font-semibold">Tranh minh họa bằng AI</p>
+                          <p className="text-sm text-navy/65">
+                            {!isAi
+                              ? "Hiện chỉ dành cho truyện AI viết"
+                              : imageCosts
+                                ? `AI vẽ ${imageCosts.maxScenes > 1 ? `tối đa ${imageCosts.maxScenes} cảnh` : "cảnh"} (${imageCosts.scene} credit/cảnh)${
+                                    missingPortraits ? ` + ${missingPortraits} chân dung còn thiếu (${imageCosts.characterPortrait} credit/chân dung)` : ""
+                                  }, vẽ sau khi chữ xong`
+                                : "AI vẽ tranh cho từng cảnh sau khi viết xong chữ"}
+                          </p>
+                        </div>
+                        <Switch checked={isAi && useAiImage} onChange={setUseAiImage} label="Tranh minh họa bằng AI" disabled={!isAi} />
+                      </div>
+                      {imageNotice}
+                    </Section>
+                  )}
+
+                  {step === "review" && (
+                    <section className="card space-y-4 p-5 md:p-6">
+                      <div>
+                        <h2 className="text-xl">Xem lại trước khi tạo</h2>
+                        <p className="mt-0.5 text-sm text-navy/65">Ba mẹ kiểm tra các lựa chọn trong khung tóm tắt. Bấm vào một bước ở trên để sửa.</p>
+                      </div>
+                      <div className="text-sm text-navy/65">
+                        {isAi ? costNote : "Truyện tự viết không dùng credit và không tính vào báo cáo EQ."}
+                      </div>
+                      {imageNotice}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-navy/[0.06] pt-4">
+                        <Button variant="secondary" icon={ArrowLeft} onClick={() => goBack(stepIndex - 1)} disabled={busy}>
+                          Quay lại
+                        </Button>
+                        <Button size="lg" icon={Sparkles} loading={submitting} onClick={submit} disabled={busy || notEnough}>
+                          {isAi ? "Tạo & cho AI viết" : "Tạo truyện"}
+                        </Button>
+                      </div>
+                      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+                    </section>
+                  )}
+
+                  {step !== "review" && (
+                    <div className="card space-y-3 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        {stepIndex > 0 ? (
+                          <Button variant="secondary" icon={ArrowLeft} onClick={() => goBack(stepIndex - 1)} disabled={busy}>
+                            {steps[stepIndex - 1].label}
+                          </Button>
+                        ) : (
+                          <span />
+                        )}
+                        <Button size="lg" iconRight={ArrowRight} loading={analyze.isPending} onClick={goNext} disabled={busy}>
+                          {isLastBeforeReview && entry === "family" ? "Xem bé sẽ tập gì" : `Tiếp: ${steps[stepIndex + 1]?.label}`}
+                        </Button>
+                      </div>
+                      {isLastBeforeReview && entry === "family" && !analyze.isPending && (
+                        <p className="text-sm text-navy/65">Bước tiếp theo chỉ đọc chuyện để xem bé sẽ tập gì — chưa trừ credit.</p>
+                      )}
+                      {analyze.isPending && (
+                        <p className="flex items-center gap-2 rounded-2xl bg-secondary-tint px-4 py-2.5 text-sm font-semibold text-secondary-dark">
+                          <Loader2 size={16} className="animate-spin" /> Đang đọc chuyện của ba mẹ để tìm khoảnh khắc cho bé tập… thường mất 10–30 giây.
+                        </p>
+                      )}
+                      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            {summary}
+          </div>
         </>
       )}
 
