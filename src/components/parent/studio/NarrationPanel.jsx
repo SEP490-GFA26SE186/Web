@@ -37,7 +37,7 @@ function NarrationPanel({ story, onRetry, retrying }) {
           <h2 className="text-lg">{working ? "Đang tạo giọng đọc…" : "Giọng đọc chưa đủ"}</h2>
           <p className="text-sm text-navy/65">
             {working
-              ? `Đã xong ${n.ready}/${n.total} đoạn. Truyện 8 trang mất khoảng 5–6 phút; ba mẹ có thể rời trang này.`
+              ? `Đã xong ${n.ready}/${n.total} đoạn, thường mất vài phút; ba mẹ có thể rời trang này.`
               : n.missing > 0 && n.failed === 0
                 ? `Có ${n.missing} đoạn đã sửa chữ sau lần hoàn tất trước. Bấm hoàn tất lại để đọc lại các đoạn đó.`
                 : `Có ${n.failed + n.missing} đoạn chưa đọc được. Bé chưa nghe được truyện này cho tới khi đủ giọng đọc.`}
