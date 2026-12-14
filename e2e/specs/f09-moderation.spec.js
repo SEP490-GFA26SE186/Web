@@ -25,7 +25,7 @@ async function openAndClaim(page, listing, reviewId) {
   await expect(page.getByText(/Bạn đang giữ bài đến/)).toBeVisible();
 }
 
-test("TC-F09-01 Specialist nhan bai, xem het trang, du checklist roi duyet & xuat ban", async ({ browser }) => {
+test("TC-F09-01 Specialist nhan bai, xem het trang roi duyet & xuat ban", async ({ browser }) => {
   const { seller, listing, reviewId, spec } = await submitted();
   const page = await pageAs(browser, spec);
   // 1. Nhan bai tu hang cho
@@ -40,12 +40,7 @@ test("TC-F09-01 Specialist nhan bai, xem het trang, du checklist roi duyet & xua
     await marks.first().click();
     await expect(page.getByText(new RegExp(`Đã xem ${i + 1}/${total} trang`))).toBeVisible();
   }
-  // 3. Tick du checklist 7 nguyen tac
-  const boxes = page.locator("section, div").filter({ has: page.getByRole("heading", { name: "Checklist 7 nguyên tắc" }) }).last().getByRole("checkbox");
-  for (const box of await boxes.all()) await box.check();
-  await expect(page.getByText(/Checklist đạt 7\/7/)).toBeVisible();
-
-  // 4. Duyet -> truyen len cho
+  // 3. Duyet -> truyen len cho (man duyet da bo checklist tu 377338b, chi can xem het trang)
   await expect(approve).toBeEnabled();
   await approve.click();
   await expect(page.getByText("Đã lưu quyết định")).toBeVisible();

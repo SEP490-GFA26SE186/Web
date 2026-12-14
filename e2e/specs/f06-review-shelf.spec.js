@@ -1,6 +1,7 @@
 // F-06 Hoan tat truyen + gia sach (TC-F06-01, TC-F06-04)
 import { test, expect, pageAs } from "../fixtures.js";
 import { freshParent, createTopicStory, generateStory, reviewStory, getStory } from "../flows.js";
+import { finishStory } from "../ui.js";
 
 test("TC-F06-01 chi hoan tat duoc khi du moi trang; xong giong doc thi dua len gia sach cua be", async ({ browser }) => {
   const { api, character, child } = await freshParent({ childName: "Bin" });
@@ -25,9 +26,7 @@ test("TC-F06-01 chi hoan tat duoc khi du moi trang; xong giong doc thi dua len g
   await page3.locator("textarea").fill(original);
   await page3.getByRole("button", { name: "Lưu trang" }).click();
   await expect(page.getByText("Đã lưu trang 3")).toBeVisible();
-  await page.getByRole("button", { name: "Hoàn tất" }).click();
-  await expect(page.getByText(/Đã hoàn tất/).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Giọng đọc đã sẵn sàng" })).toBeVisible({ timeout: 90_000 });
+  await finishStory(page, story.id);
 
   // 4. Dua len gia sach cua be Bin
   const shelf = page.locator("div.card", { has: page.getByRole("heading", { name: "Tủ sách của bé" }) });
@@ -61,7 +60,6 @@ test("TC-F06-04 sua trang sau khi hoan tat -> chua san sang cho tre den khi hoan
   expect(mid.readiness.ready).toBe(false);
 
   // 3. Hoan tat lai -> doc lai doan do -> san sang
-  await page.getByRole("button", { name: "Hoàn tất" }).click();
-  await expect(page.getByRole("heading", { name: "Giọng đọc đã sẵn sàng" })).toBeVisible({ timeout: 90_000 });
+  await finishStory(page, story.id);
   expect((await getStory(api, story.id)).readiness.ready).toBe(true);
 });

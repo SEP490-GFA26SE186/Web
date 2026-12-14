@@ -1,6 +1,7 @@
 // Kich ban luong chinh (Demo Scenarios): TC-WF01-E2E, TC-WF02-E2E, TC-WF03-E2E — lam het tren UI.
 import { test, expect, pageAs, Api, DEMO, uid, waitFor } from "../fixtures.js";
 import { freshParent, readyStory, approvedSeller, getStory, releaseEarningsAsIfDaysLater, bankSavedYesterday } from "../flows.js";
+import { finishStory, nextStep, pickCharacter } from "../ui.js";
 
 test.describe.configure({ timeout: 300_000 });
 
@@ -13,8 +14,11 @@ test("TC-WF01-E2E DS-01a: ke chuyen nha minh -> AI viet -> tranh -> hoan tat -> 
   await page.goto("/parent/studio/new");
   await page.getByRole("button", { name: "Kể chuyện nhà mình" }).click();
   await page.getByPlaceholder(/Kể lại chuyện đã xảy ra/).fill("Sáng nay bé gặp bạn mới ở lớp nhưng ngại không dám rủ bạn chơi, về nhà bé buồn và kể với mẹ.");
-  await page.getByRole("checkbox", { name: `Chọn ${character.name}` }).click();
+  await nextStep(page, "Nhân vật");
+  await pickCharacter(page, character.name);
+  await nextStep(page, "Độ dài");
   await page.getByRole("radio", { name: /^Ngắn/ }).click();
+  await nextStep(page, "Tên & giọng đọc");
   await page.getByPlaceholder("Nhập tên truyện").fill(title);
   await page.getByRole("switch", { name: "Tranh minh họa bằng AI" }).click();
   await page.getByRole("button", { name: "Xem bé sẽ tập gì" }).click();
@@ -33,31 +37,30 @@ test("TC-WF01-E2E DS-01a: ke chuyen nha minh -> AI viet -> tranh -> hoan tat -> 
   for (const sc of s.scenes) await expect(page.getByRole("img", { name: `Tranh cảnh ${sc.sceneOrder}` })).toBeVisible();
 
   // Hoan tat -> giong doc -> dua len gia sach cua Bin
-  await page.getByRole("button", { name: "Hoàn tất" }).click();
-  await expect(page.getByRole("heading", { name: "Giọng đọc đã sẵn sàng" })).toBeVisible({ timeout: 120_000 });
+  await finishStory(page, storyId);
   const shelf = page.locator("div.card", { has: page.getByRole("heading", { name: "Tủ sách của bé" }) });
   await shelf.getByRole("button", { name: "Thêm vào tủ" }).click();
   await expect(page.getByText("Đã đưa vào tủ sách của Bin")).toBeVisible();
   expect((await getStory(api, storyId)).readiness.ready).toBe(true);
 });
 
-test("TC-WF02-E2E DS-02a: dang ban voi ten chung -> Specialist xem het trang + checklist -> xuat ban", async ({ browser }) => {
+test("TC-WF02-E2E DS-02a: dang ban, doi ten nhan vat -> Specialist xem het trang roi duyet -> xuat ban", async ({ browser }) => {
   const seller = await freshParent({ prefix: "nb", childName: "Bin" });
   const story = await readyStory(seller.api, seller.character, { title: "Bin tập chia sẻ" });
   await approvedSeller(seller.api);
   const title = `Bạn nhỏ tập chia sẻ ${uid("").slice(-4)}`;
 
-  // Nguoi ban gui ban sao go ten that
+  // Nguoi ban gui ban sao, doi ten nhan vat
   const sp = await pageAs(browser, seller.api);
   await sp.goto(`/parent/studio/${story.id}`);
   await sp.getByRole("link", { name: "Đăng bán truyện này" }).click();
   await sp.getByPlaceholder("Nhập tên truyện khi đăng bán").fill(title);
-  await sp.getByLabel(`Tên chung cho ${seller.character.name}`).fill("Bé Mây");
+  await sp.getByLabel(`Tên khi đăng bán cho ${seller.character.name}`).fill("Bé Mây");
   await sp.getByPlaceholder("Nhập giá bán (đồng)").fill("50000");
   await sp.getByRole("button", { name: "Gửi chuyên gia duyệt" }).click();
   await expect(sp.getByText("Đã gửi truyện cho chuyên gia duyệt")).toBeVisible();
 
-  // Specialist: cho giong doc ban sao xong, nhan bai, xem het trang, du checklist, duyet
+  // Specialist: cho giong doc ban sao xong, nhan bai, xem het trang, duyet
   const specApi = await Api.login(DEMO.specialist);
   const item = await waitFor(async () => {
     const { queue } = await specApi.must("GET", "/moderation/submissions");
@@ -68,7 +71,7 @@ test("TC-WF02-E2E DS-02a: dang ban voi ten chung -> Specialist xem het trang + c
   await spec.goto(`/specialist/workspace/${item.reviewId}`);
   await spec.getByRole("button", { name: "Nhận bài để duyệt" }).click();
   await expect(spec.getByText(/Bạn đang giữ bài đến/)).toBeVisible();
-  // Ban sao khong con ten that cua be
+  // Ban dang ban dung ten da doi, khong con ten goc
   await expect(spec.getByText(/Bé Mây/).first()).toBeVisible();
   await expect(spec.locator("main").getByText(seller.character.name, { exact: true })).toHaveCount(0);
   const marks = spec.getByRole("button", { name: "Đánh dấu đã xem" });
@@ -77,7 +80,6 @@ test("TC-WF02-E2E DS-02a: dang ban voi ten chung -> Specialist xem het trang + c
     await marks.first().click();
     await expect(spec.getByText(new RegExp(`Đã xem ${i + 1}/${total} trang`))).toBeVisible();
   }
-  for (const box of await spec.getByRole("checkbox").all()) if (!(await box.isDisabled())) await box.check();
   await spec.getByRole("button", { name: "Duyệt & xuất bản" }).click();
   await expect(spec.getByText("Đã lưu quyết định")).toBeVisible();
 

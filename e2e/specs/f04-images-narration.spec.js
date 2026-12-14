@@ -1,6 +1,7 @@
 // F-04 Tranh AI + giong doc (TC-F04-01, TC-F04-04)
 import { test, expect, pageAs, waitFor } from "../fixtures.js";
 import { freshParent, createTopicStory, generateStory, getStory } from "../flows.js";
+import { finishStory } from "../ui.js";
 
 const scenesReady = (s) => s.scenes?.length > 0 && s.scenes.every((sc) => sc.imageStatus === "ready");
 
@@ -24,8 +25,7 @@ test("TC-F04-01 ve tranh cac canh, hoan tat de tao giong doc, moi trang co audio
   expect(chars.characters.find((c) => c.id === character.id).portraitStatus).toBe("ready");
 
   // 3. Hoan tat -> tao giong doc -> san sang
-  await page.getByRole("button", { name: "Hoàn tất" }).click();
-  await expect(page.getByRole("heading", { name: "Giọng đọc đã sẵn sàng" })).toBeVisible({ timeout: 90_000 });
+  await finishStory(page, story.id);
   // 4. Moi trang deu co giong doc
   const done = await getStory(api, story.id);
   expect(done.narration.complete).toBe(true);

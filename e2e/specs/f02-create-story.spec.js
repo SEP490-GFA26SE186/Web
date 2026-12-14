@@ -1,6 +1,7 @@
 // F-02 Tao truyen: "Ke chuyen nha minh" va "Chuyen mau" (TC-F02-01, TC-F02-04)
 import { test, expect, pageAs } from "../fixtures.js";
 import { freshParent, getStory } from "../flows.js";
+import { nextStep, pickCharacter } from "../ui.js";
 
 const SITUATION = "Chiều nay ở lớp, bạn Tùng giành chiếc xe đồ chơi bé đang chơi, bé tức quá nên đẩy bạn ngã rồi khóc to.";
 
@@ -11,9 +12,12 @@ test("TC-F02-01 ke chuyen nha minh: phan tich loi ke, xac nhan 1-2 ky nang con, 
 
   // 1. Chon "Ke chuyen nha minh"
   await page.getByRole("button", { name: "Kể chuyện nhà mình" }).click();
-  // 2. Nhap loi ke, chon nhan vat, ten truyen, bam phan tich
+  // 2. Wizard: loi ke -> nhan vat -> do dai -> ten truyen, bam phan tich
   await page.getByPlaceholder(/Kể lại chuyện đã xảy ra/).fill(SITUATION);
-  await page.getByRole("checkbox", { name: `Chọn ${character.name}` }).click();
+  await nextStep(page, "Nhân vật");
+  await pickCharacter(page, character.name);
+  await nextStep(page, "Độ dài");
+  await nextStep(page, "Tên & giọng đọc");
   await page.getByPlaceholder("Nhập tên truyện").fill("Bin và chiếc xe đồ chơi");
   await page.getByRole("button", { name: "Xem bé sẽ tập gì" }).click();
 
@@ -48,10 +52,14 @@ test("TC-F02-04 chuyen mau: chon chu de, do dai Vua, nhan vat -> tao & cho AI vi
   await page.getByRole("button", { name: "Chuyện mẫu" }).click();
   // Chon chuyen mau dau tien trong danh sach
   await page.getByRole("radio", { name: `Chuyện mẫu: ${topics[0].title}` }).click();
-  await page.getByRole("checkbox", { name: `Chọn ${character.name}` }).click();
+  await nextStep(page, "Nhân vật");
+  await pickCharacter(page, character.name);
+  await nextStep(page, "Độ dài");
   await page.getByRole("radio", { name: /^Vừa/ }).click();
   await expect(page.getByRole("radio", { name: /^Vừa/ })).toBeChecked();
+  await nextStep(page, "Tên & giọng đọc");
   await page.getByPlaceholder("Nhập tên truyện").fill("Truyện chuyện mẫu E2E");
+  await nextStep(page, "Xem lại & tạo");
   await page.getByRole("button", { name: "Tạo & cho AI viết" }).click();
 
   await page.waitForURL(/\/parent\/studio\/[0-9a-f-]{36}$/);

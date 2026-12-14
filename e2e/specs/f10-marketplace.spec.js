@@ -37,10 +37,10 @@ test("TC-F10-01 loc theo nang luc, do tuoi, gia; doi cach sap xep", async ({ bro
   await expect(page.getByText(paid.listing.title)).toBeVisible();
   await expect(page.getByText(free.listing.title)).toHaveCount(0);
 
-  // 3. Doi sap xep: moi cach deu tra ket qua; "Gia thap" -> truyen mien phi dung truoc
+  // 3. Doi sap xep ("Ban chay" la mac dinh nen chon sau): moi cach deu tra ket qua; "Gia thap" -> truyen mien phi dung truoc
   await pick(page, "Giá", "Tất cả");
-  for (const sort of ["Bán chạy", "Mới nhất", "Đánh giá cao", "Giá thấp"]) {
-    const res = page.waitForResponse((r) => r.url().includes("/market/listings") && r.status() === 200);
+  for (const [sort, value] of [["Mới nhất", "newest"], ["Đánh giá cao", "rating"], ["Bán chạy", "best_selling"], ["Giá thấp", "price_asc"]]) {
+    const res = page.waitForResponse((r) => r.url().includes("/market/listings") && r.url().includes(`sort=${value}`) && r.status() === 200);
     await pick(page, "Sắp xếp", sort);
     await res;
     await expect(page.getByText(paid.listing.title)).toBeVisible();
