@@ -88,7 +88,7 @@ export async function approvedSeller(api, displayName = `Shop ${uid("s")}`) {
   return spec;
 }
 
-/** Gui dang ban mot truyen (ten chung cho moi nhan vat). */
+/** Gui dang ban mot truyen (doi ten nhan vat thanh `alias`). */
 export async function submitListing(api, story, { title = `Truyện bán ${uid("l")}`, priceVnd = 70000, alias = "Bé Mây" } = {}) {
   const { listing } = await api.must("POST", "/listings", {
     storyId: story.id,

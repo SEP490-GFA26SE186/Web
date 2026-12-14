@@ -42,11 +42,12 @@ export default defineConfig({
     // worker khong mo cong: Playwright chi doi lenh khoi dong
     { ...be("src/worker.js"), wait: { stdout: /\[worker\] listening/ }, timeout: 60_000 },
     {
-      command: `npx vite --port ${E2E.webPort} --strictPort`,
+      // Chay tren ban build that: Vite dev bien dich tung trang khi mo lan dau (co luc > 12 s) lam test rot ngau nhien
+      command: `npx vite build --outDir e2e/results/web --emptyOutDir && npx vite preview --outDir e2e/results/web --port ${E2E.webPort} --strictPort`,
       url: webUrl,
       env: { ...process.env, VITE_API_URL: apiUrl },
       reuseExistingServer: REUSE,
-      timeout: 60_000,
+      timeout: 180_000,
     },
   ],
 });

@@ -1,6 +1,6 @@
 # E2E (Playwright) — chạy local, không nằm trong CI
 
-Kiểm thử hệ thống trên **BE thật** (api + worker + Postgres + Redis + ai/ chạy mock), Web chạy Vite.
+Kiểm thử hệ thống trên **BE thật** (api + worker + Postgres + Redis + ai/ chạy mock), Web chạy bản build (`vite build` + `vite preview`).
 Mỗi kịch bản gắn với một dòng trong Test Report (tên test bắt đầu bằng mã `TC-...`).
 
 ## Chuẩn bị (một lần)
@@ -52,8 +52,16 @@ E2E_REUSE=1 E2E_SKIP_RESET=1 npx playwright test e2e/specs/f05-keywords.spec.js 
 ## Cấu trúc
 
 - `fixtures.js` — đăng nhập (UI / token), client API, điều khiển payOS giả / proxy AI
+- `ui.js` — thao tác màn hình dùng lại: wizard tạo truyện, Hoàn tất, bé đọc truyện, nhập PIN
 - `flows.js` — dựng điều kiện trước bằng API (phụ huynh có gói, truyện sẵn sàng, người bán, bài đã duyệt…)
 - `specs/fNN-*.spec.js` — luồng chính (`TC-Fxx-01`) + luồng thay thế (`TC-Fxx-04`) của F-01 → F-14
+- `specs/f03-ai-rewrite.spec.js` — nhờ AI sửa trang (gợi ý, từ chối, hết lượt và mua thêm)
+- `specs/f10-f11-report-refund.spec.js` — báo cáo truyện, yêu cầu hoàn tiền + Admin duyệt / từ chối
+- `specs/f15-f18-kid-mode.spec.js` — Kid Mode và báo cáo EQ **trên Web** (`/kid`)
+- `specs/account.spec.js` — đăng ký, xác thực email, đăng nhập sai
 - `specs/wf-workflows.spec.js` — kịch bản demo WF-01 → WF-03 (`TC-WFxx-E2E`)
 
-Mobile (F-15 → F-18, WF-04) chưa có E2E.
+Ứng dụng mobile (các ca F-15 → F-18, WF-04 chạy trên điện thoại) chưa có E2E.
+
+BE chặn mua / bán / rút tiền khi email chưa xác thực: `Api.registerParent()` đánh dấu email đã xác thực
+trong DB E2E; truyền `{ verified: false }` để kiểm nhánh chưa xác thực.

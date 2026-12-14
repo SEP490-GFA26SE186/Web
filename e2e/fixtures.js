@@ -1,7 +1,8 @@
 // Helper dung chung cho E2E: dang nhap qua UI, goi API BE de dung dieu kien truoc (precondition),
 // dieu khien payOS gia / proxy AI.
+import { execFileSync } from "node:child_process";
 import { test as base, expect, request as pwRequest } from "@playwright/test";
-import { apiUrl, payosUrl, aiProxyUrl } from "./stack/config.mjs";
+import { E2E, apiUrl, beEnv, payosUrl, aiProxyUrl } from "./stack/config.mjs";
 
 export const PASSWORD = "123456";
 export const KID_PIN = "1234";
@@ -14,6 +15,17 @@ export const DEMO = {
 
 /** Chuoi khong trung giua cac lan chay (email, ten truyen...). */
 export const uid = (p = "e2e") => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+/** Chay mot doan lenh tren DB E2E bang Prisma client cua BE (bien `prisma`, `args`). Chi de dung dieu kien truoc. */
+export function e2eDb(code, ...args) {
+  if (!/e2e/i.test(new URL(E2E.databaseUrl).pathname)) throw new Error("e2eDb chi chay tren DB co chu e2e trong ten");
+  const script = `import('./src/config/index.js').then(async ({ prisma }) => {
+    const args = process.argv.slice(1);
+    ${code}
+    await prisma.$disconnect();
+  });`;
+  return execFileSync("node", ["-e", script, "--", ...args], { cwd: E2E.beApiDir, env: beEnv(), encoding: "utf8" });
+}
 
 /** Dang nhap bang form /login, cho toi khi vao cong cua vai tro. */
 export async function loginUI(page, identity, password = PASSWORD) {
@@ -42,14 +54,18 @@ export class Api {
     return api;
   }
 
-  /** Dang ky phu huynh moi (goi Mien phi), tra Api da dang nhap. */
-  static async registerParent(prefix = "ph") {
+  /**
+   * Dang ky phu huynh moi (tai khoan Mien phi), tra Api da dang nhap. Mac dinh coi nhu da xac thuc email:
+   * BE chan mua goi / mua truyen / nop ho so ban / dang ban / rut tien khi email chua xac thuc.
+   */
+  static async registerParent(prefix = "ph", { verified = true } = {}) {
     const ctx = await pwRequest.newContext();
     const name = uid(prefix);
     const body = { email: `${name}@e2e.storyweaver.local`, username: name, password: NEW_PASSWORD, fullName: `Phụ huynh ${name}` };
     const res = await ctx.post(`${apiUrl}/auth/register`, { data: body });
     if (!res.ok()) throw new Error(`register: ${res.status()} ${await res.text()}`);
     await ctx.dispose();
+    if (verified) e2eDb("await prisma.user.update({ where: { email: args[0] }, data: { emailVerifiedAt: new Date() } });", body.email);
     const api = await Api.login(body.email, NEW_PASSWORD);
     api.email = body.email;
     return api;
