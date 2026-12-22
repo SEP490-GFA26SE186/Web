@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   analyzeStory,
+  checkStoryText,
   createCharacter,
   createCheckpoint,
   createPage,
@@ -189,6 +190,9 @@ export const useCreateCharacter = () => {
     },
   });
 };
+
+/** Kiểm từ khoá chặn trong lời kể / tên truyện trước khi sang bước sau. */
+export const useCheckStoryText = () => useMutation({ mutationFn: checkStoryText });
 
 /** Phân tích lời kể "Kể chuyện nhà mình" (10–30 giây, không trừ credit). */
 export const useAnalyzeStory = () => useMutation({ mutationFn: analyzeStory });

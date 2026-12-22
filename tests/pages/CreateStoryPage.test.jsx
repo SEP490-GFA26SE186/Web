@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { queryResult, mutationResult, renderPage } from "../helpers/render";
 import useAuthStore from "../../src/stores/authStore";
 
-const api = vi.hoisted(() => ({ create: vi.fn(), analyze: vi.fn(), generate: vi.fn() }));
+const api = vi.hoisted(() => ({ create: vi.fn(), analyze: vi.fn(), check: vi.fn(), generate: vi.fn() }));
 const CHARS = [
   { id: "c1", name: "Bin", childId: "k1", appearance: "Tóc ngắn", portraitStatus: "none" },
   { id: "c2", name: "Mẹ", childId: null, appearance: "Tóc dài", portraitStatus: "none" },
@@ -27,6 +27,7 @@ vi.mock("../../src/hooks/useStudio", () => ({
   useCreateCharacter: () => mutationResult(),
   useCreateStory: () => mutationResult({ mutateAsync: api.create }),
   useAnalyzeStory: () => mutationResult({ mutateAsync: api.analyze }),
+  useCheckStoryText: () => mutationResult({ mutateAsync: api.check }),
   useVoices: () => queryResult([]),
 }));
 vi.mock("../../src/hooks/useTopics", () => ({
@@ -52,6 +53,7 @@ beforeEach(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} }); // jsdom khong co (SegmentedControl dung)
   api.create.mockReset().mockResolvedValue({ id: "s1" });
   api.generate.mockReset().mockResolvedValue({});
+  api.check.mockReset().mockResolvedValue({});
   api.analyze.mockReset().mockResolvedValue({
     analysisToken: "tok",
     momentSummary: "Bin bị giành đồ chơi",
@@ -129,6 +131,32 @@ describe("CreateStoryPage", () => {
     expect(api.create).not.toHaveBeenCalled();
     await click("Chỉ kể truyện, không chấm điểm");
     await vi.waitFor(() => expect(api.create).toHaveBeenCalledWith(expect.objectContaining({ entry: "family", scored: false, analysisToken: "tok", situation: STORY })));
+  });
+
+  it("loi ke / ten truyen co tu khoa chan -> bao tu bi chan, khong sang buoc sau; sua lai thi qua", async () => {
+    const blocked = (kw) =>
+      Object.assign(new Error("Có từ không phù hợp"), { status: 422, errors: [{ message: `Có từ không phù hợp cho bé: “${kw}”. Hãy diễn đạt khác.` }] });
+    await open("Kể chuyện nhà mình");
+    const box = screen.getByPlaceholderText(/Kể lại chuyện đã xảy ra/);
+    await userEvent.type(box, `${STORY} ma túy`);
+    api.check.mockRejectedValueOnce(blocked("ma túy"));
+    await next("Nhân vật");
+    expect(await screen.findByRole("alert")).toHaveTextContent("“ma túy”");
+    expect(api.check).toHaveBeenLastCalledWith({ situation: `${STORY} ma túy` });
+    expect(screen.queryByRole("group", { name: "Nhân vật trong truyện" })).toBeNull();
+
+    await userEvent.clear(box);
+    await userEvent.type(box, STORY);
+    await next("Nhân vật");
+    expect(await screen.findByRole("group", { name: "Nhân vật trong truyện" })).toBeInTheDocument();
+    await next("Độ dài");
+    await next("Tên & giọng đọc");
+    await userEvent.type(screen.getByPlaceholderText("Nhập tên truyện"), "Dao găm");
+    api.check.mockRejectedValueOnce(blocked("dao găm"));
+    await click("Xem bé sẽ tập gì");
+    expect(await screen.findByRole("alert")).toHaveTextContent("“dao găm”");
+    expect(api.check).toHaveBeenLastCalledWith({ title: "Dao găm" });
+    expect(api.analyze).not.toHaveBeenCalled();
   });
 
   it("phan tich loi (502) -> bao loi, o lai buoc truoc", async () => {

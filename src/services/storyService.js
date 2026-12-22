@@ -45,6 +45,9 @@ export const getStory = async (id) => (await call(api.get(`/stories/${id}`))).da
  */
 export const createStory = async (payload) => (await call(api.post("/stories", payload))).data.story;
 
+/** POST /stories/check-text { situation?, title? } — 422 khi có từ khoá Specialist chặn. Không gọi AI, không tính vi phạm. */
+export const checkStoryText = (payload) => call(api.post("/stories/check-text", payload));
+
 /**
  * POST /stories/analyze { situation (20–2000), characters: [{ characterId, isMain }], length, subSkillIds?: [1..2] }
  * → { momentSummary|null, seedEvent|null, subSkills: [{ id, code, nameVi, descriptionVi, skill: { id, caselCode, nameVi },
