@@ -142,6 +142,7 @@ describe("CreateStoryPage", () => {
     api.check.mockRejectedValueOnce(blocked("ma túy"));
     await next("Nhân vật");
     expect(await screen.findByRole("alert")).toHaveTextContent("“ma túy”");
+    expect(box.closest("section")).toContainElement(screen.getByRole("alert")); // trong card "Kể chuyện của bé"
     expect(api.check).toHaveBeenLastCalledWith({ situation: `${STORY} ma túy` });
     expect(screen.queryByRole("group", { name: "Nhân vật trong truyện" })).toBeNull();
 
