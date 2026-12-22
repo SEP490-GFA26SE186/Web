@@ -525,6 +525,11 @@ function CreateStoryPage() {
       <p className="mt-2 text-xs text-navy/55">
         Người chưa có trong thẻ nhân vật sẽ được gọi chung (ví dụ “một bạn cùng lớp”). Muốn có tên riêng, hãy thêm nhân vật ở bước 2.
       </p>
+      {error && (
+        <p role="alert" className="text-sm font-semibold whitespace-pre-line text-danger">
+          {error}
+        </p>
+      )}
       {mentioned.length > 0 && (
         <ul className="mt-3 space-y-2" aria-live="polite">
           {mentioned.map((c) => (
@@ -948,7 +953,8 @@ function CreateStoryPage() {
                           <Loader2 size={16} className="animate-spin" /> Đang đọc chuyện của ba mẹ để tìm khoảnh khắc cho bé tập… thường mất 10–30 giây.
                         </p>
                       )}
-                      {error && (
+                      {/* Bước kể chuyện báo lỗi ngay dưới ô lời kể (situationSection) */}
+                      {error && step !== "story" && (
                         <p role="alert" className="text-sm font-semibold whitespace-pre-line text-danger">
                           {error}
                         </p>
