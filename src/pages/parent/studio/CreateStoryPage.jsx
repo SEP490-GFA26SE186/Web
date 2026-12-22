@@ -14,7 +14,7 @@ import { voiceLabel } from "../../../constants/voices";
 import { sortStoryCharacters } from "../../../utils/characterOrder";
 import { findMentionedCharacters } from "../../../utils/mentionedCharacters";
 import { ROUTES } from "../../../constants/routes";
-import { refreshCredit, useAiPricing, useCreateCharacter, useCharacters, useCreateStory, useAnalyzeStory } from "../../../hooks/useStudio";
+import { refreshCredit, useAiPricing, useCreateCharacter, useCharacters, useCreateStory, useAnalyzeStory, useCheckStoryText } from "../../../hooks/useStudio";
 import { useTopics } from "../../../hooks/useTopics";
 import { useSelectedChild } from "../../../hooks/useChildProfile";
 import { generateStory } from "../../../services/storyService";
@@ -153,6 +153,7 @@ function CreateStoryPage() {
   const characters = useCharacters();
   const createStory = useCreateStory();
   const analyze = useAnalyzeStory();
+  const checkText = useCheckStoryText();
   const pricing = useAiPricing();
   const priceOf = (len) => pricing.data?.lengths?.find((p) => p.length === len);
 
@@ -299,9 +300,24 @@ function CreateStoryPage() {
     showStep(i);
   };
 
+  /** Bước có chữ ba mẹ nhập: hỏi BE từ khoá Specialist chặn; có (hoặc chưa kiểm được) thì ở lại bước này. */
+  const passKeywordCheck = async (key) => {
+    const payload = key === "story" ? { situation: situation.trim() } : key === "settings" ? { title: title.trim() } : null;
+    if (!payload) return true;
+    setError("");
+    try {
+      await checkText.mutateAsync(payload);
+      return true;
+    } catch (err) {
+      setError(err.errors?.map((e) => e.message).join("\n") || err.message);
+      return false;
+    }
+  };
+
   const goNext = async () => {
     const err = stepError(step);
     if (err) return setError(err);
+    if (!(await passKeywordCheck(step))) return;
     if (isLastBeforeReview && entry === "family") {
       if (await runAnalyze()) showStep(stepIndex + 1);
       return;
@@ -388,7 +404,7 @@ function CreateStoryPage() {
 
   const entryMeta = ENTRIES.find((e) => e.value === entry);
   const EntryIcon = entryMeta?.icon;
-  const busy = submitting || analyze.isPending;
+  const busy = submitting || analyze.isPending || checkText.isPending;
   const sortedSkills = [...(analysis?.subSkills ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
   const costNote =
@@ -496,7 +512,7 @@ function CreateStoryPage() {
           }}
           maxLength={SITUATION_MAX}
           rows={5}
-          disabled={analyze.isPending}
+          disabled={busy}
           className={fieldClass}
           placeholder="Kể lại chuyện đã xảy ra: ở đâu, có ai, chuyện gì diễn ra và bé đã phản ứng thế nào…"
         />
@@ -846,6 +862,7 @@ function CreateStoryPage() {
                             setError("");
                           }}
                           maxLength={200}
+                          disabled={busy}
                           className={fieldClass}
                           placeholder="Nhập tên truyện"
                         />
@@ -919,7 +936,7 @@ function CreateStoryPage() {
                         ) : (
                           <span />
                         )}
-                        <Button size="lg" iconRight={ArrowRight} loading={analyze.isPending} onClick={goNext} disabled={busy}>
+                        <Button size="lg" iconRight={ArrowRight} loading={analyze.isPending || checkText.isPending} onClick={goNext} disabled={busy}>
                           {isLastBeforeReview && entry === "family" ? "Xem bé sẽ tập gì" : `Tiếp: ${steps[stepIndex + 1]?.label}`}
                         </Button>
                       </div>
@@ -931,7 +948,11 @@ function CreateStoryPage() {
                           <Loader2 size={16} className="animate-spin" /> Đang đọc chuyện của ba mẹ để tìm khoảnh khắc cho bé tập… thường mất 10–30 giây.
                         </p>
                       )}
-                      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+                      {error && (
+                        <p role="alert" className="text-sm font-semibold whitespace-pre-line text-danger">
+                          {error}
+                        </p>
+                      )}
                     </div>
                   )}
                 </>
