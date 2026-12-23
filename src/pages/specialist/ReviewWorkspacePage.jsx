@@ -187,7 +187,7 @@ function Workspace({ reviewId }) {
                   <input
                     value={notes[page.id] ?? seen?.comment ?? ""}
                     onChange={(e) => setNotes((m) => ({ ...m, [page.id]: e.target.value }))}
-                    placeholder="Nhận xét cho trang này (không bắt buộc)"
+                    placeholder="Nhận xét cho trang này (người bán sẽ thấy nếu chưa duyệt; không bắt buộc)"
                     aria-label={`Nhận xét trang ${page.pageOrder}`}
                     className="min-w-56 flex-1 rounded-card border-2 border-outline px-3 py-2 text-sm"
                   />
