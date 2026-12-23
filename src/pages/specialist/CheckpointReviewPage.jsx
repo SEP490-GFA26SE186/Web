@@ -21,14 +21,14 @@ const inputClass =
 
 const STATUS_TABS = [
   { value: "pending", label: "Chờ soát" },
-  { value: "ok", label: "Đã ổn" },
+  { value: "ok", label: "Đã đạt" },
   { value: "flagged", label: "Đã gắn cờ" },
   { value: "all", label: "Tất cả" },
 ];
 
 const STATUS_BADGES = {
   pending: { label: "Chờ soát", className: "bg-surface text-navy/70" },
-  ok: { label: "Ổn", className: "bg-secondary-tint text-secondary-dark" },
+  ok: { label: "Đạt", className: "bg-secondary-tint text-secondary-dark" },
   flagged: { label: "Đã gắn cờ", className: "bg-danger-tint text-danger-dark" },
 };
 
@@ -145,7 +145,7 @@ function ReviewItem({ item, onFlag }) {
 
   const markOk = () =>
     ok.mutate(item.checkpointId, {
-      onSuccess: () => toast.success(item.status === "flagged" ? "Đã gỡ cờ và đánh dấu ổn" : "Đã đánh dấu ổn"),
+      onSuccess: () => toast.success(item.status === "flagged" ? "Đã gỡ cờ và đánh dấu đạt" : "Đã đánh dấu đạt"),
       onError: (err) => toast.error(err.message),
     });
   const removeFlag = () =>
@@ -239,7 +239,7 @@ function ReviewItem({ item, onFlag }) {
         )}
         {item.status !== "ok" && (
           <button type="button" onClick={markOk} disabled={busy} className="btn-primary py-2 text-sm disabled:opacity-60">
-            {ok.isPending ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} Ổn
+            {ok.isPending ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} Đạt
           </button>
         )}
       </div>
@@ -264,7 +264,7 @@ function StatsTab() {
       <div className="flex flex-col items-center gap-2 p-10 text-center">
         <BarChart3 size={36} className="text-primary" />
         <p className="font-display font-bold">Chưa soát câu hỏi nào</p>
-        <p className="max-w-md text-sm text-navy/60">Đánh dấu “Ổn” hoặc “Gắn cờ” ở hàng đợi, số liệu theo từng mẫu sẽ hiện ở đây.</p>
+        <p className="max-w-md text-sm text-navy/60">Đánh dấu “Đạt” hoặc “Gắn cờ” ở hàng đợi, số liệu theo từng mẫu sẽ hiện ở đây.</p>
       </div>
     );
   return (
@@ -294,7 +294,7 @@ function StatsTab() {
   );
 }
 
-// Soát câu hỏi AI (spec sư phạm CASEL §8): điểm dừng chấm điểm do AI viết theo mẫu; "Ổn" / "Gắn cờ" (loại khỏi điểm).
+// Soát câu hỏi AI (spec sư phạm CASEL §8): điểm dừng chấm điểm do AI viết theo mẫu; "Đạt" / "Gắn cờ" (loại khỏi điểm).
 // Chỉ hiện tên chung "Bạn A/B…", không có tên thật hay tình huống phụ huynh nhập.
 function CheckpointReviewPage() {
   const [tab, setTab] = useState("queue");
@@ -330,7 +330,7 @@ function CheckpointReviewPage() {
         <h1 className="text-3xl">Soát câu hỏi AI</h1>
         <p className="mt-1 max-w-3xl text-navy/70">
           Câu hỏi chấm điểm do AI viết theo mẫu của chuyên gia, mới nhất trước. “Gắn cờ” loại câu khỏi điểm và báo cáo EQ của bé (bé vẫn đọc bình thường);
-          “Ổn” xác nhận câu đạt, đồng thời gỡ cờ nếu có. Tên nhân vật đã đổi thành “Bạn A/B…”.
+          “Đạt” xác nhận câu hỏi dùng được, đồng thời gỡ cờ nếu có. Tên nhân vật đã đổi thành “Bạn A/B…”.
         </p>
       </div>
 

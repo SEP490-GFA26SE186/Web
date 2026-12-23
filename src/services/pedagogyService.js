@@ -67,7 +67,7 @@ export const getCheckpointQueue = async ({ status, skillId, subSkillId, template
 /** GET /checkpoint-review/stats → [{ templateId, title, reviewed, flagged }] */
 export const getCheckpointReviewStats = async () => (await call(api.get("/checkpoint-review/stats"))).data;
 
-/** POST /checkpoint-review/:id/ok → { checkpointId, status } ("Ổn" cũng gỡ cờ nếu đang bị gắn) */
+/** POST /checkpoint-review/:id/ok → { checkpointId, status } ("Đạt" cũng gỡ cờ nếu đang bị gắn) */
 export const markCheckpointOk = async (checkpointId) => (await call(api.post(`/checkpoint-review/${checkpointId}/ok`))).data;
 
 /** POST /checkpoint-review/:id/flag { reason 5–500 } → { checkpointId, status: "flagged" } — loại khỏi điểm và báo cáo */
