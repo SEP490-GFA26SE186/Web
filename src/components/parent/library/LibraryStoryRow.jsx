@@ -1,7 +1,7 @@
 import StoryCover from "../StoryCover";
 import CaselTag from "./CaselTag";
 import StoryMarketMenu from "./StoryMarketMenu";
-import { KindBadge, StoryAction, StoryFacts } from "./LibraryStoryCard";
+import { CompletedAt, KindBadge, StoryAction, StoryFacts } from "./LibraryStoryCard";
 import { coverOf, getProgressLabel } from "./storyMeta";
 
 // Dạng danh sách của thẻ truyện (chế độ xem "list")
@@ -26,6 +26,7 @@ function LibraryStoryRow({ story }) {
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-navy/60">
           <StoryFacts story={story} />
           <span className={progress.className}>{progress.text}</span>
+          <CompletedAt story={story} className="text-secondary-dark" />
         </div>
       </div>
 

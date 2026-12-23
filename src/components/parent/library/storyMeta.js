@@ -12,6 +12,10 @@ export const getProgressLabel = (story) => {
   return { text: "Chưa đọc", className: "text-navy/60" };
 };
 
+// Thời điểm đọc xong: lượt đọc gần nhất đã hoàn tất → BE ghi lastActivityAt đúng lúc đọc xong
+export const getCompletedAt = (story) =>
+  story.readingProgress?.isCompleted ? story.readingProgress.lastActivityAt ?? null : null;
+
 // Nút hành động chính: đọc tiếp / bắt đầu / đọc lại
 export const getPrimaryAction = (story) => {
   const status = getReadingStatus(story);

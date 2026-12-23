@@ -1,11 +1,19 @@
-import { BookOpen, FileText, Headphones, RotateCcw, ShoppingBag, Sparkles } from "lucide-react";
+import { BookOpen, CheckCircle2, FileText, Headphones, RotateCcw, ShoppingBag, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { STORY_LENGTH_LABELS } from "../../../constants/casel";
 import { ROUTES } from "../../../constants/routes";
+import { formatDateTime } from "../../../utils/format";
 import StoryCover from "../StoryCover";
 import CaselTag from "./CaselTag";
 import StoryMarketMenu from "./StoryMarketMenu";
-import { actionStyles, coverOf, getPrimaryAction, getProgressLabel, getReadingStatus } from "./storyMeta";
+import {
+  actionStyles,
+  coverOf,
+  getCompletedAt,
+  getPrimaryAction,
+  getProgressLabel,
+  getReadingStatus,
+} from "./storyMeta";
 
 const actionIcons = { replay: RotateCcw, book: BookOpen };
 
@@ -33,6 +41,17 @@ export function StoryFacts({ story }) {
           <Headphones size={12} /> Có giọng đọc
         </span>
       )}
+    </span>
+  );
+}
+
+// "Đã đọc xong lúc 15:02 19/11/2026" — chỉ hiện với truyện bé đã đọc hết
+export function CompletedAt({ story, className = "" }) {
+  const completedAt = getCompletedAt(story);
+  if (!completedAt) return null;
+  return (
+    <span className={`flex items-center gap-1 ${className}`}>
+      <CheckCircle2 size={12} /> Đã đọc xong lúc {formatDateTime(completedAt)}
     </span>
   );
 }
@@ -85,6 +104,7 @@ function LibraryStoryCard({ story }) {
         <p className="mt-2 text-xs text-navy/60">
           <StoryFacts story={story} />
         </p>
+        <CompletedAt story={story} className="mt-1.5 text-xs text-secondary-dark" />
       </div>
 
       <div className="mt-4 pt-2">
