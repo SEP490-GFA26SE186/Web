@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import Modal from "../common/Modal";
+import { ROUTES } from "../../constants/routes";
 import { EMAIL_REGEX, MIN_REGISTER_PASSWORD, requestPasswordReset, resetPassword } from "../../services/authService";
 
 const inputClass =
@@ -9,7 +11,7 @@ const inputClass =
 
 /**
  * Quên mật khẩu — 3 bước:
- * 1. Nhập email → BE gửi mã khôi phục (hạn 1 giờ)
+ * 1. Nhập email → BE gửi mã khôi phục (hạn 1 giờ); email chưa đăng ký / gửi lỗi thì ở lại bước này
  * 2. Dán mã + đặt mật khẩu mới
  * 3. Xong → đăng nhập lại (BE đã thu hồi mọi phiên đăng nhập cũ)
  */
@@ -44,7 +46,7 @@ function ForgotPasswordDialog({ defaultIdentity = "", onClose }) {
     setError("");
   };
 
-  const errorText = error && <p className="text-sm font-semibold text-danger">{error}</p>;
+  const errorText = error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>;
 
   if (step === "done") {
     return (
@@ -138,6 +140,14 @@ function ForgotPasswordDialog({ defaultIdentity = "", onClose }) {
           />
         </label>
         {errorText}
+        {error && request.error?.status === 404 && (
+          <p className="text-sm text-navy/65">
+            Ba mẹ kiểm tra lại email, hoặc{" "}
+            <Link to={ROUTES.REGISTER} className="font-bold text-primary-dark hover:underline">
+              đăng ký ngay
+            </Link>
+          </p>
+        )}
         <button type="submit" disabled={!email.trim() || request.isPending} className="btn-primary mt-1 w-full py-3 disabled:opacity-60">
           {request.isPending && <Loader2 size={18} className="animate-spin" />} Gửi mã khôi phục
         </button>

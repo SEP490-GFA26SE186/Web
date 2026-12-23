@@ -138,7 +138,9 @@ describe("CreateStoryPage", () => {
       Object.assign(new Error("Có từ không phù hợp"), { status: 422, errors: [{ message: `Có từ không phù hợp cho bé: “${kw}”. Hãy diễn đạt khác.` }] });
     await open("Kể chuyện nhà mình");
     const box = screen.getByPlaceholderText(/Kể lại chuyện đã xảy ra/);
-    await userEvent.type(box, `${STORY} ma túy`);
+    // Dan thay vi go tung chu: loi ke dai, go tung phim de qua 5s khi may ban
+    await userEvent.click(box);
+    await userEvent.paste(`${STORY} ma túy`);
     api.check.mockRejectedValueOnce(blocked("ma túy"));
     await next("Nhân vật");
     expect(await screen.findByRole("alert")).toHaveTextContent("“ma túy”");
@@ -147,7 +149,7 @@ describe("CreateStoryPage", () => {
     expect(screen.queryByRole("group", { name: "Nhân vật trong truyện" })).toBeNull();
 
     await userEvent.clear(box);
-    await userEvent.type(box, STORY);
+    await userEvent.paste(STORY);
     await next("Nhân vật");
     expect(await screen.findByRole("group", { name: "Nhân vật trong truyện" })).toBeInTheDocument();
     await next("Độ dài");
