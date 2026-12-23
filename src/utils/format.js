@@ -18,6 +18,15 @@ export const formatRelativeDay = (iso) => {
   return date.toLocaleDateString("vi-VN");
 };
 
+// ISO time → "15:02 19/11/2026" (giờ Việt Nam)
+export const formatDateTime = (iso) => {
+  const date = new Date(iso);
+  const opts = { timeZone: "Asia/Ho_Chi_Minh" };
+  const time = date.toLocaleTimeString("vi-VN", { ...opts, hour: "2-digit", minute: "2-digit" });
+  const day = date.toLocaleDateString("vi-VN", { ...opts, day: "2-digit", month: "2-digit", year: "numeric" });
+  return `${time} ${day}`;
+};
+
 // Tải một mảng hàng ra file CSV (có BOM để Excel đọc đúng tiếng Việt)
 export const downloadCsv = (filename, rows) => {
   const escape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
