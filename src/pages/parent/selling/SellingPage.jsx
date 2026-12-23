@@ -202,6 +202,16 @@ function SellingPage() {
                     {predecessor && <p className="text-xs font-semibold text-secondary-dark">Phiên bản mới của “{predecessor.title}”</p>}
                     <NarrationStatus listing={l} />
                     {l.lastDecision?.comment && <p className="text-sm text-navy/70">Chuyên gia: {l.lastDecision.comment}</p>}
+                    {/* Nhận xét từng trang của lượt duyệt gần nhất — chỉ hiện khi chưa được duyệt (cần sửa / từ chối / gỡ) */}
+                    {l.lastDecision && l.lastDecision.decision !== "approved" && l.lastDecision.pageComments?.length > 0 && (
+                      <ul className="space-y-0.5 rounded-xl bg-surface px-3 py-2 text-sm text-navy/70" aria-label="Nhận xét của chuyên gia theo từng trang">
+                        {l.lastDecision.pageComments.map((p) => (
+                          <li key={p.pageId}>
+                            <b className="text-navy">Trang {p.pageOrder ?? "?"}:</b> {p.comment}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     {versionPending && <p className="text-xs text-navy/60">Đang có phiên bản mới chờ duyệt — bản này vẫn bán bình thường.</p>}
                   </div>
                   {l.status === "published" && !versionPending && l.sourceStoryId && (
