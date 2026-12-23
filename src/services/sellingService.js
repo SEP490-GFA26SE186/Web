@@ -25,8 +25,15 @@ export const applySeller = (payload) => call(api.post("/sellers/apply", payload)
 /** PUT /sellers/me { displayName?, bio?, expertise? } — sửa hồ sơ khi đang chờ duyệt / đã duyệt */
 export const updateMySeller = (payload) => call(api.put("/sellers/me", payload));
 
-/** POST /listings/:listingId/versions { storyId?, title, description?, priceVnd, aliases } — phiên bản mới của truyện đang bán */
+/** POST /listings/:listingId/versions { description?, priceVnd, aliases } — gửi bản nháp thành phiên bản mới (tên truyện giữ nguyên) */
 export const createListingVersion = (listingId, body) => call(api.post(`/listings/${listingId}/versions`, body));
+
+// Bản nháp phiên bản mới: soạn riêng, không đụng truyện của nhà / bản đang bán. Sửa nội dung bằng API editor /stories/:draftId/...
+/** → { live: { id, title, description, priceVnd, versionNo, purchaseCount, publishedStoryId }, nextVersionNo, returnedVersion, draft: StoryDetail | null, diff } */
+export const getVersionDraft = (listingId) => call(api.get(`/listings/${listingId}/draft`));
+/** fromListingId: soạn lại từ bản vừa bị yêu cầu sửa / từ chối */
+export const createVersionDraft = (listingId, fromListingId) => call(api.post(`/listings/${listingId}/draft`, fromListingId ? { fromListingId } : {}));
+export const discardVersionDraft = (listingId) => call(api.delete(`/listings/${listingId}/draft`));
 
 export const getMyListings = async () => (await call(api.get("/listings/mine"))).listings;
 

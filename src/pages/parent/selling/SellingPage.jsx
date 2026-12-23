@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Ban, Clock, ExternalLink, Loader2, Pencil, RefreshCw, Store } from "lucide-react";
-import { coverOf } from "../../../components/parent/library/storyMeta";
 import StoryCover from "../../../components/parent/StoryCover";
 import EarningsPanel from "../../../components/parent/selling/EarningsPanel";
 import StrikesPanel from "../../../components/parent/selling/StrikesPanel";
@@ -11,6 +10,7 @@ import { ROUTES } from "../../../constants/routes";
 import { applySeller, getMyListings, getMySeller, retryNarration, updateMySeller } from "../../../services/sellingService";
 import { toast } from "../../../stores/toastStore";
 import { formatListingPrice } from "../../../utils/format";
+import { groupListingChains, versionLabel } from "../../../utils/listingVersions";
 
 
 const field = "w-full rounded-card border-2 border-outline px-4 py-2.5 focus:border-primary focus:outline-none";
@@ -85,6 +85,95 @@ function NarrationStatus({ listing: l }) {
         </button>
       )}
     </p>
+  );
+}
+
+/** Một truyện đang bán: các phiên bản (mới → cũ) + hành động chính theo tình huống. */
+function ChainCard({ group: g }) {
+  const action = g.pending ? (
+    <span className="inline-flex items-center gap-2 rounded-full bg-navy-tint px-4 py-2 text-sm font-bold text-navy/70">
+      <Clock size={16} /> {versionLabel(g.pending.versionNo)} đang chờ chuyên gia duyệt
+    </span>
+  ) : g.latestLive ? (
+    <Link to={ROUTES.PARENT.sellingUpdate(g.latestLive.id)} className="btn-primary px-5 py-2 text-sm">
+      <RefreshCw size={16} /> {g.returned ? `Sửa & gửi lại ${versionLabel(g.returned.versionNo).toLowerCase()}` : "Cập nhật phiên bản"}
+    </Link>
+  ) : g.returned && g.sourceStoryId ? (
+    <Link to={ROUTES.PARENT.studioStory(g.sourceStoryId)} className="btn-primary px-5 py-2 text-sm">
+      <Pencil size={16} /> Sửa truyện rồi đăng bán lại
+    </Link>
+  ) : null;
+  return (
+    <article className="card overflow-hidden">
+      <div className="flex flex-wrap items-center gap-4 p-4">
+        <StoryCover cover={g.cover} title={g.title} size="sm" className="h-16 w-16 shrink-0 rounded-xl" />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg">{g.title}</h3>
+          <p className="text-sm text-navy/60">
+            {g.sourceStoryId && g.sourceStoryTitle ? (
+              <>
+                Từ truyện của nhà:{" "}
+                <Link to={ROUTES.PARENT.studioStory(g.sourceStoryId)} className="font-bold text-primary-dark hover:underline">
+                  {g.sourceStoryTitle} ↗
+                </Link>
+              </>
+            ) : (
+              "Truyện của nhà đã xoá"
+            )}
+            {g.liveCount > 0 && ` · ${g.liveCount} phiên bản đang bán`}
+          </p>
+        </div>
+        {action}
+      </div>
+      <ul className="divide-y divide-outline border-t border-outline">
+        {g.rows.map((l, i) => {
+          const s = LISTING_STATUS[l.status] ?? { label: l.status, tone: "bg-surface" };
+          return (
+            <li key={l.id} className="grid gap-2 px-4 py-3 text-sm sm:grid-cols-[180px_120px_100px_1fr_auto] sm:items-start">
+              <p className="font-bold">
+                {versionLabel(l.versionNo)}
+                {i === 0 && g.rows.length > 1 && <span className="ml-2 rounded-full bg-primary-tint px-2 py-0.5 text-xs text-primary-dark">Mới nhất</span>}
+              </p>
+              <p>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.tone}`}>{s.label}</span>
+              </p>
+              <p>{formatListingPrice(l.priceVnd)}</p>
+              <div className="min-w-0 space-y-1">
+                {l.status === "published" || l.status === "suspended" ? (
+                  <p className="text-navy/70">
+                    {l.purchaseCount} lượt mua{l.ratingCount > 0 && ` · ★ ${l.ratingAvg?.toFixed(1)} (${l.ratingCount})`}
+                  </p>
+                ) : (
+                  <p className="text-navy/60">Gửi {new Date(l.submittedAt).toLocaleDateString("vi-VN")}</p>
+                )}
+                <NarrationStatus listing={l} />
+                {l.lastDecision && l.lastDecision.decision !== "approved" && (l.lastDecision.comment || l.lastDecision.pageComments?.length > 0) && (
+                  <div className="space-y-0.5 rounded-xl bg-surface px-3 py-2 text-navy/75" aria-label="Nhận xét của chuyên gia">
+                    {l.lastDecision.comment && (
+                      <p>
+                        <b className="text-navy">Chuyên gia:</b> {l.lastDecision.comment}
+                      </p>
+                    )}
+                    {l.lastDecision.pageComments?.map((p) => (
+                      <p key={p.pageId}>
+                        <b className="text-navy">Trang {p.pageOrder ?? "?"}:</b> {p.comment}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {l.status === "published" ? (
+                <Link to={ROUTES.PARENT.marketplaceListing(l.id)} className="text-sm font-semibold text-primary-dark hover:underline">
+                  Xem trên Chợ
+                </Link>
+              ) : (
+                <span />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </article>
   );
 }
 
@@ -173,56 +262,20 @@ function SellingPage() {
       {isSeller && <EarningsPanel />}
 
       {isSeller && (
-        <section className="card space-y-3 p-6">
-          <h2 className="text-lg">Truyện đã đăng bán</h2>
-          <p className="text-sm text-navy/60">
-            Mở một truyện đã hoàn tất trong “Sáng tác truyện” rồi bấm “Đăng bán”. Muốn sửa truyện đang bán: sửa truyện gốc, bấm hoàn tất, rồi bấm
-            “Cập nhật phiên bản”.
-          </p>
-          {listings.length === 0 && <p className="text-navy/60">Chưa có truyện nào.</p>}
-          <ul className="divide-y divide-outline">
-            {listings.map((l) => {
-              // Chuỗi phiên bản: bản kế tiếp trỏ về bản này qua previousListingId
-              const successor = listings.find((x) => x.previousListingId === l.id && x.status !== "rejected");
-              const predecessor = l.previousListingId ? listings.find((x) => x.id === l.previousListingId) : null;
-              const versionPending = successor && ["submitted", "in_review", "changes_requested"].includes(successor.status);
-              const superseded = l.status === "archived" && successor?.status === "published";
-              const s = superseded
-                ? { label: "Đã thay bằng phiên bản mới", tone: "bg-surface text-navy/60" }
-                : LISTING_STATUS[l.status] ?? { label: l.status, tone: "bg-surface" };
-              return (
-                <li key={l.id} className="flex items-start gap-3 py-3">
-                  <StoryCover cover={coverOf(l)} title={l.title} size="sm" className="h-16 w-16 shrink-0 rounded-xl" />
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-bold">{l.title}</p>
-                      <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${s.tone}`}>{s.label}</span>
-                      <span className="text-sm text-navy/60">{formatListingPrice(l.priceVnd)}</span>
-                    </div>
-                    {predecessor && <p className="text-xs font-semibold text-secondary-dark">Phiên bản mới của “{predecessor.title}”</p>}
-                    <NarrationStatus listing={l} />
-                    {l.lastDecision?.comment && <p className="text-sm text-navy/70">Chuyên gia: {l.lastDecision.comment}</p>}
-                    {/* Nhận xét từng trang của lượt duyệt gần nhất — chỉ hiện khi chưa được duyệt (cần sửa / từ chối / gỡ) */}
-                    {l.lastDecision && l.lastDecision.decision !== "approved" && l.lastDecision.pageComments?.length > 0 && (
-                      <ul className="space-y-0.5 rounded-xl bg-surface px-3 py-2 text-sm text-navy/70" aria-label="Nhận xét của chuyên gia theo từng trang">
-                        {l.lastDecision.pageComments.map((p) => (
-                          <li key={p.pageId}>
-                            <b className="text-navy">Trang {p.pageOrder ?? "?"}:</b> {p.comment}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {versionPending && <p className="text-xs text-navy/60">Đang có phiên bản mới chờ duyệt — bản này vẫn bán bình thường.</p>}
-                  </div>
-                  {l.status === "published" && !versionPending && l.sourceStoryId && (
-                    <Link to={ROUTES.PARENT.sellingVersion(l.sourceStoryId, l.id)} className="btn-ghost shrink-0 px-3 py-1.5 text-sm">
-                      <RefreshCw size={15} /> Cập nhật phiên bản
-                    </Link>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg">Truyện đã đăng bán</h2>
+              <p className="text-sm text-navy/60">Mỗi truyện một thẻ. Các phiên bản bán song song — người đã mua bản nào giữ bản đó.</p>
+            </div>
+            <Link to={ROUTES.PARENT.STUDIO} className="btn-ghost px-4 py-2 text-sm">
+              <Store size={16} /> Đăng bán truyện mới
+            </Link>
+          </div>
+          {listings.length === 0 && <p className="card p-6 text-navy/60">Chưa có truyện nào. Mở một truyện đã hoàn tất trong “Sáng tác truyện” rồi bấm “Đăng bán truyện này”.</p>}
+          {groupListingChains(listings).map((g) => (
+            <ChainCard key={g.key} group={g} />
+          ))}
         </section>
       )}
     </div>

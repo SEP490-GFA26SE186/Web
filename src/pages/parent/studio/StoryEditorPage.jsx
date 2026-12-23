@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, Bot, CheckCircle2, Loader2, PenLine, Plus, RotateCcw, Store, Trash2 } from "lucide-react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, ArrowLeft, Bot, CheckCircle2, Clock, Loader2, PenLine, Plus, RefreshCw, RotateCcw, Store, Trash2 } from "lucide-react";
 import CaselTag from "../../../components/parent/library/CaselTag";
 import CoverPicker from "../../../components/parent/studio/CoverPicker";
 import StoryVoiceCard from "../../../components/parent/studio/StoryVoiceCard";
@@ -27,6 +28,8 @@ import {
 import useAuthStore from "../../../stores/authStore";
 import { toast } from "../../../stores/toastStore";
 import { Button, ConfirmDialog, Select } from "../../../components/ui";
+import { getMyListings } from "../../../services/sellingService";
+import { groupListingChains, versionLabel } from "../../../utils/listingVersions";
 
 // Lỗi theo đường dẫn của BE: "pages.<id>" / "checkpoints.<id>" → câu báo, để tô đỏ đúng chỗ
 const gapsByPath = (errors) => Object.fromEntries(errors.map((e) => [e.path, e.message]));
@@ -138,11 +141,38 @@ function FinishBarStatus({ story, voice }) {
   );
 }
 
+/**
+ * Truyện của nhà đang có trên Chợ (hoặc đang chờ duyệt lần đầu): băng báo + nút "Cập nhật phiên bản".
+ * Sửa ở đây không đổi bản đang bán.
+ */
+function OnSaleBanner({ group }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-secondary-tint px-4 py-3 text-sm text-secondary-dark">
+      <Store size={18} className="shrink-0" />
+      <p className="min-w-0 flex-1">
+        Truyện này đang bán với tên <b>“{group.title}”</b>
+        {group.liveCount > 0 && ` (${group.liveCount} phiên bản)`}. Sửa ở đây chỉ đổi truyện của nhà — bản đang bán giữ nguyên.
+      </p>
+      {group.pending ? (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-bold text-navy/70">
+          <Clock size={15} /> {versionLabel(group.pending.versionNo)} đang chờ duyệt
+        </span>
+      ) : (
+        <Link to={ROUTES.PARENT.sellingUpdate(group.latestLive.id)} className="btn-primary px-4 py-2 text-sm">
+          <RefreshCw size={15} /> Cập nhật phiên bản
+        </Link>
+      )}
+    </div>
+  );
+}
+
 function StoryEditorPage() {
   const { storyId } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const removeStory = useDeleteStory();
   const { data: story, isLoading, error } = useStory(storyId);
+  const { data: myListings } = useQuery({ queryKey: ["selling", "listings"], queryFn: getMyListings, staleTime: 30_000, enabled: story?.kind === "private" });
   const isCustom = story?.length === "custom";
   const generation = useGeneration(storyId, { enabled: !!story && !isCustom });
   const generate = useGenerateStory(storyId);
@@ -173,6 +203,11 @@ function StoryEditorPage() {
   if (error) return <p className="card p-6 text-danger">{error.message}</p>;
 
   const characters = story.characters;
+  // Bản nháp phiên bản mới của truyện đang bán (kind published, chưa gắn listing): chỉ sửa chữ / điểm dừng.
+  const isDraft = story.kind === "published";
+  const versionOf = searchParams.get("versionOf");
+  const backToUpdate = versionOf ? ROUTES.PARENT.sellingUpdate(versionOf) : ROUTES.PARENT.SELLING;
+  const onSale = isDraft ? null : groupListingChains(myListings ?? []).find((g) => g.sourceStoryId === story.id && (g.latestLive || g.pending));
   const busy = story.status === "generating" || isGenerating(generation.data);
   const allEmpty = story.pages.every((p) => !p.contentText);
   const neverGenerated = !isCustom && !generation.data && allEmpty;
@@ -222,6 +257,11 @@ function StoryEditorPage() {
     editor.review.mutate(undefined, {
       onSuccess: (updated) => {
         setGaps({});
+        if (isDraft) {
+          toast.success("Đã hoàn tất bản nháp — tiếp tục xem thay đổi");
+          navigate(backToUpdate);
+          return;
+        }
         toast.success(
           updated?.narration?.pending > 0
             ? "Đã hoàn tất — đang tạo giọng đọc, xong là thêm vào tủ sách được"
@@ -243,9 +283,21 @@ function StoryEditorPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-4">
-      <Link to={ROUTES.PARENT.STUDIO} className="group inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-sm font-semibold text-navy/60 transition hover:text-primary-dark">
-        <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" /> Truyện của ba mẹ
-      </Link>
+      {isDraft ? (
+        <div className="sticky top-2 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-[#f3d27a] bg-[#ffe9b8] px-4 py-3 text-sm text-[#4a3300] shadow-low">
+          <PenLine size={18} className="shrink-0" />
+          <p className="min-w-0 flex-1">
+            <b>Bạn đang sửa bản nháp phiên bản mới</b> của “{story.title}” (đang bán). Truyện của nhà và bản đang bán không đổi. Sửa xong bấm Hoàn tất.
+          </p>
+          <Link to={backToUpdate} className="inline-flex items-center gap-1.5 rounded-full bg-[#4a3300] px-4 py-2 font-bold text-white hover:bg-[#3a2800]">
+            <ArrowLeft size={15} /> Quay lại cập nhật phiên bản
+          </Link>
+        </div>
+      ) : (
+        <Link to={ROUTES.PARENT.STUDIO} className="group inline-flex items-center gap-1.5 rounded-full py-1 pr-2 text-sm font-semibold text-navy/60 transition hover:text-primary-dark">
+          <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-0.5" /> Truyện của ba mẹ
+        </Link>
+      )}
 
       <header className="card space-y-3 p-6">
         <div className="flex flex-wrap items-center gap-2">
@@ -282,8 +334,10 @@ function StoryEditorPage() {
             <p className="text-xs text-navy/50">Muốn đổi lời kể hay nhân vật, ba mẹ hãy tạo truyện mới.</p>
           </div>
         )}
+        {onSale && <OnSaleBanner group={onSale} />}
+        {!isDraft && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-navy/[0.06] pt-4">
-          {story.reviewedAt && story.kind !== "published" ? (
+          {story.reviewedAt && !onSale ? (
             <Button variant="secondary" size="md" icon={Store} to={ROUTES.PARENT.sellingNew(story.id)}>
               Đăng bán truyện này
             </Button>
@@ -304,6 +358,7 @@ function StoryEditorPage() {
           }
           />
         </div>
+        )}
       </header>
 
       {!isCustom && (
@@ -318,20 +373,20 @@ function StoryEditorPage() {
         />
       )}
 
-      {showEditor && (
+      {showEditor && !isDraft && (
         <NarrationPanel
           story={story}
           retrying={editor.retryNarration.isPending}
           onRetry={() => run(editor.retryNarration, undefined, { success: "Đang tạo lại giọng đọc" })}
         />
       )}
-      {showEditor && <ShelfPanel story={story} />}
+      {showEditor && !isDraft && <ShelfPanel story={story} />}
       {showEditor && story.kind !== "published" && <CoverPicker story={story} disabled={busy} />}
       {showEditor && story.kind !== "published" && story.useTts && <StoryVoiceCard story={story} disabled={busy} />}
 
       {showEditor && (
         <>
-          {!isCustom && !story.useAiImage && story.scenes?.some((s) => s.description?.trim()) && (
+          {!isDraft && !isCustom && !story.useAiImage && story.scenes?.some((s) => s.description?.trim()) && (
             <div className="card flex flex-wrap items-center justify-between gap-3 p-5">
               <div className="min-w-0">
                 <p className="font-semibold">Thêm tranh minh hoạ AI</p>
@@ -355,7 +410,7 @@ function StoryEditorPage() {
               </button>
             </div>
           )}
-          {missingScenes.length > 0 && (
+          {!isDraft && missingScenes.length > 0 && (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-amber-300 bg-amber-100 p-5 text-amber-900">
               <div className="flex min-w-0 gap-3">
                 <AlertTriangle size={20} className="mt-0.5 shrink-0" />
@@ -408,11 +463,14 @@ function StoryEditorPage() {
                     cost={pricing.data?.images?.scene}
                     disabled={busy}
                     redrawing={images.redraw.isPending && images.redraw.variables === scene.id}
-                    onRedraw={() =>
-                      images.redraw.mutate(scene.id, {
-                        onSuccess: () => toast.success("Đang vẽ lại cảnh"),
-                        onError: (e) => toast.error(e.message),
-                      })
+                    onRedraw={
+                      isDraft
+                        ? undefined // bản nháp dùng lại tranh của bản đang bán
+                        : () =>
+                            images.redraw.mutate(scene.id, {
+                              onSuccess: () => toast.success("Đang vẽ lại cảnh"),
+                              onError: (e) => toast.error(e.message),
+                            })
                     }
                   />
                 )}

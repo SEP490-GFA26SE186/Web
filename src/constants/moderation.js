@@ -54,3 +54,11 @@ export const LISTING_STATUS = {
 
 export const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString("vi-VN") : "");
 export const formatDateTime = (iso) => (iso ? new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "");
+
+// So sánh phiên bản truyện (BE diffVersions): trạng thái từng trang so với bản trước.
+export const DIFF_STATUS = {
+  edited: { label: "Đã sửa", tone: "bg-primary-tint text-primary-dark" },
+  added: { label: "Trang mới", tone: "bg-secondary-tint text-secondary-dark" },
+  removed: { label: "Bị bỏ", tone: "bg-danger-tint text-danger" },
+  unchanged: { label: "Giữ nguyên", tone: "bg-navy-tint text-navy/70" },
+};

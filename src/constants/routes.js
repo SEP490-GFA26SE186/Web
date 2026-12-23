@@ -21,7 +21,10 @@ export const ROUTES = {
     marketplaceSeller: (sellerId) => `/parent/marketplace/sellers/${sellerId}`,
     MARKETPLACE_RESULT: "/parent/marketplace/result",
     sellingNew: (storyId) => `/parent/selling/new?storyId=${storyId}`,
-    sellingVersion: (storyId, listingId) => `/parent/selling/new?storyId=${storyId}&versionOf=${listingId}`,
+    // Cập nhật phiên bản: 3 bước (sửa nội dung trên bản nháp → xem thay đổi → thông tin bán)
+    sellingUpdate: (listingId, step) => `/parent/selling/${listingId}/update${step ? `?step=${step}` : ""}`,
+    // Trình sửa truyện ở chế độ phiên bản (bản nháp), có nút quay lại màn cập nhật
+    studioDraft: (draftId, listingId) => `/parent/studio/${draftId}?versionOf=${listingId}`,
     HELP: "/parent/help",
     SETTINGS: "/parent/settings",
   },
