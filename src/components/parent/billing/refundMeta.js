@@ -19,6 +19,6 @@ export function refundState(item) {
     const d = daysLeft(item.deadline);
     return { key: "open", label: `${d > 0 ? `Còn ${d} ngày` : "Hết hạn hôm nay"} · đến ${formatDate(item.deadline)}` };
   }
-  if (item.reason === "expired") return { key: "expired", label: `Hết hạn từ ${formatDate(item.deadline)}` };
+  if (item.reason === "expired") return { key: "expired", label: "Đã hết hạn" };
   return { key: "none", label: "Không áp dụng" };
 }
