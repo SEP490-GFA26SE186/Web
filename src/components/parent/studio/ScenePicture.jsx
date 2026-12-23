@@ -42,7 +42,7 @@ function ScenePicture({ scene, pageRange, cost, onRedraw, redrawing, disabled })
         <span>
           Tranh cảnh {scene.sceneOrder} · {pageRange}
         </span>
-        {canDraw && !drawing && (
+        {canDraw && !drawing && onRedraw && (
           <Button variant={scene.imageUrl ? "secondary" : "primary"} size="sm" icon={RefreshCw} loading={redrawing} onClick={onRedraw} disabled={disabled}>
             {scene.imageUrl ? "Vẽ lại cảnh" : "Vẽ tranh"}
             {cost > 0 && <span className="font-semibold opacity-70">· {cost} credit</span>}

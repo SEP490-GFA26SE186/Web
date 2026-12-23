@@ -1,8 +1,9 @@
 import { Fragment, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Eye, Loader2, Lock } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Eye, GitCompareArrows, Loader2, Lock } from "lucide-react";
+import { DiffText } from "../../components/parent/selling/DiffPageRow";
 import CaselTag from "../../components/parent/library/CaselTag";
-import { DECISION_LABELS, LISTING_STATUS, REVIEW_TYPES } from "../../constants/moderation";
+import { DECISION_LABELS, DIFF_STATUS, LISTING_STATUS, REVIEW_TYPES } from "../../constants/moderation";
 import { CHECKPOINT_TYPES, EMOTIONS } from "../../constants/story";
 import { ROUTES } from "../../constants/routes";
 import { useClaimReview, useDecideReview, useReview, useViewPage } from "../../hooks/useSpecialist";
@@ -75,6 +76,75 @@ function CheckpointBlock({ cp, characters }) {
   );
 }
 
+/** Phiên bản cập nhật: tóm tắt khác biệt so với bản ngay trước + trang bị bỏ + hướng dẫn soát. */
+function VersionCompare({ previous, listing, story }) {
+  const [showDesc, setShowDesc] = useState(false);
+  const { summary, pages } = previous.diff;
+  const removed = pages.filter((p) => p.status === "removed");
+  const prevNames = new Map(previous.characters.map((c) => [c.token, c.name]));
+  const renamed = story.characters.filter((c) => prevNames.has(c.token) && prevNames.get(c.token) !== c.name);
+  const priceChanged = previous.priceVnd !== listing.priceVnd;
+  const descChanged = (previous.description ?? "") !== (listing.description ?? "");
+  const tile = "rounded-2xl bg-surface px-4 py-3";
+  const head = "text-xs font-extrabold uppercase tracking-wide text-navy/55";
+  return (
+    <section className="card space-y-3 border-2 border-primary/30 p-5" aria-label="So với phiên bản trước">
+      <h2 className="flex items-center gap-2 text-lg">
+        <GitCompareArrows size={20} className="text-primary-dark" /> So với Phiên bản {previous.versionNo}
+        <span className="text-sm font-semibold text-navy/55">({previous.status === "published" ? "đang bán" : LISTING_STATUS[previous.status]?.label})</span>
+      </h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={tile}>
+          <p className={head}>Trang</p>
+          <p className="text-sm">
+            <b className="text-primary-dark">{summary.edited} đã sửa</b> · <b className="text-secondary-dark">{summary.added} mới</b> · {summary.removed} bỏ · {summary.unchanged} giữ nguyên
+          </p>
+        </div>
+        <div className={tile}>
+          <p className={head}>Giá</p>
+          <p className="text-sm">{priceChanged ? `${formatListingPrice(previous.priceVnd)} → ${formatListingPrice(listing.priceVnd)}` : `${formatListingPrice(listing.priceVnd)} (giữ nguyên)`}</p>
+        </div>
+        <div className={tile}>
+          <p className={head}>Mô tả</p>
+          <p className="text-sm">
+            {descChanged ? (
+              <button type="button" className="font-semibold text-primary-dark hover:underline" onClick={() => setShowDesc(!showDesc)}>
+                Có thay đổi · {showDesc ? "ẩn" : "xem"}
+              </button>
+            ) : (
+              "Giữ nguyên"
+            )}
+          </p>
+        </div>
+        <div className={tile}>
+          <p className={head}>Tên nhân vật</p>
+          <p className="text-sm">{renamed.length ? renamed.map((c) => `${prevNames.get(c.token)} → ${c.name}`).join(", ") : "Giữ nguyên"}</p>
+        </div>
+      </div>
+      {showDesc && descChanged && (
+        <div className="grid gap-3 sm:grid-cols-2 text-sm">
+          <div className="rounded-2xl border border-outline p-3"><p className={head}>Bản trước</p><DiffText before={previous.description ?? ""} after={listing.description ?? ""} side="before" /></div>
+          <div className="rounded-2xl border-2 border-primary/30 p-3"><p className={head}>Bản đang duyệt</p><DiffText before={previous.description ?? ""} after={listing.description ?? ""} side="after" /></div>
+        </div>
+      )}
+      {removed.length > 0 && (
+        <div className="rounded-2xl bg-danger-tint/50 px-4 py-3 text-sm">
+          <p className="font-bold text-danger">Trang bị bỏ so với bản trước</p>
+          {removed.map((p) => (
+            <p key={p.previousPageId} className="mt-1 text-navy/80">
+              <b>Trang {p.previousPageOrder} (bản cũ):</b> {withNames(p.previousText, previous.characters)}
+            </p>
+          ))}
+        </div>
+      )}
+      <p className="rounded-2xl bg-primary-tint px-4 py-2.5 text-sm text-primary-dark">
+        Phiên bản {previous.versionNo} đã được duyệt. Tập trung soát kỹ trang <b>Đã sửa</b> và <b>Trang mới</b>; trang Giữ nguyên vẫn cần đánh dấu đã xem để đủ 100%.
+        Duyệt xong, bản mới <b>bán song song</b> với bản cũ.
+      </p>
+    </section>
+  );
+}
+
 // Không gian duyệt một truyện đăng bán: nhận bài → xem từng trang (đánh dấu đã xem, nhận xét) →
 // quyết định. Nút Duyệt chỉ bật khi đã xem 100% trang; BE vẫn tự kiểm số trang đã xem.
 function Workspace({ reviewId }) {
@@ -85,11 +155,14 @@ function Workspace({ reviewId }) {
   const [comment, setComment] = useState("");
   const [notes, setNotes] = useState({});
   const [strike, setStrike] = useState(false);
+  const [onlyChanged, setOnlyChanged] = useState(false);
+  const [compareOpen, setCompareOpen] = useState({});
 
   if (isLoading) return <Loader2 size={32} className="animate-spin text-primary" />;
   if (error) return <p className="card p-6 text-danger">{error.message}</p>;
 
-  const { review, listing, seller, story, pageViews } = data;
+  const { review, listing, seller, story, pageViews, previous } = data;
+  const diffOf = new Map((previous?.diff.pages ?? []).filter((p) => p.pageId).map((p) => [p.pageId, p]));
   const viewed = new Map(pageViews.map((v) => [v.pageId, v]));
   const pagesTotal = story.pages.length;
   const pagesViewed = story.pages.filter((p) => viewed.has(p.id)).length;
@@ -130,8 +203,10 @@ function Workspace({ reviewId }) {
             <CaselTag competency={story.topic?.competency} className="bg-secondary-tint" />
             <span className="tag-theme">{formatListingPrice(listing.priceVnd)}</span>
             {listing.hasAiContent && <span className="tag-eq">Có AI hỗ trợ</span>}
-            {listing.previousListingId && (
-              <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-xs font-bold text-primary-dark">Phiên bản mới — duyệt xong sẽ thay bản đang bán</span>
+            {previous && (
+              <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-xs font-bold text-primary-dark">
+                Phiên bản {listing.versionNo} · cập nhật từ Phiên bản {previous.versionNo}
+              </span>
             )}
           </div>
           <h1 className="text-2xl">{listing.title}</h1>
@@ -160,19 +235,38 @@ function Workspace({ reviewId }) {
         </p>
       )}
 
-      <p className="text-sm font-semibold text-navy/70" aria-live="polite">
-        Đã xem {pagesViewed}/{pagesTotal} trang
-      </p>
+      {previous && <VersionCompare previous={previous} listing={listing} story={story} />}
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold text-navy/70" aria-live="polite">
+          Đã xem {pagesViewed}/{pagesTotal} trang
+        </p>
+        {previous && (
+          <label className="flex items-center gap-2 text-sm font-semibold text-navy/70">
+            <input type="checkbox" checked={onlyChanged} onChange={(e) => setOnlyChanged(e.target.checked)} className="h-4 w-4" />
+            Chỉ hiện trang có thay đổi
+          </label>
+        )}
+      </div>
 
       {story.pages.map((page) => {
         const seen = viewed.get(page.id);
         const cp = cpAfter.get(page.id);
+        const d = diffOf.get(page.id);
+        if (onlyChanged && d?.status === "unchanged") return null;
+        const ds = d && DIFF_STATUS[d.status];
+        const comparing = compareOpen[page.id];
+        // Cung token -> dung ten moi cho ca hai ben: chi to phan noi dung khac (doi ten da bao o hop tom tat)
+        const before = d ? withNames(d.previousText, story.characters) : "";
+        const after = withNames(page.contentText, story.characters);
         return (
           <Fragment key={page.id}>
             <article className={`card space-y-3 p-5 ${seen ? "border-secondary/40" : ""}`}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="flex flex-wrap items-center gap-2 text-lg">
                   Trang {page.pageOrder} <OriginTag origin={page.origin} />
+                  {ds && <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${ds.tone}`}>{ds.label}</span>}
+                  {d?.checkpointChanged && <span className="rounded-full bg-navy-tint px-2 py-0.5 text-xs font-bold text-navy">Đổi điểm dừng</span>}
                 </h2>
                 {seen ? (
                   <span className="inline-flex items-center gap-1 text-sm font-bold text-secondary-dark">
@@ -180,7 +274,30 @@ function Workspace({ reviewId }) {
                   </span>
                 ) : null}
               </div>
-              <p className="whitespace-pre-line">{withNames(page.contentText, story.characters)}</p>
+              {d?.status === "edited" && (
+                <div role="group" aria-label="Cách xem" className="inline-flex rounded-full bg-navy-tint p-0.5 text-xs font-bold">
+                  <button type="button" aria-pressed={!comparing} onClick={() => setCompareOpen((m) => ({ ...m, [page.id]: false }))} className={`rounded-full px-3 py-1 ${!comparing ? "bg-white shadow-low" : "text-navy/60"}`}>
+                    Chỉ bản mới
+                  </button>
+                  <button type="button" aria-pressed={!!comparing} onClick={() => setCompareOpen((m) => ({ ...m, [page.id]: true }))} className={`rounded-full px-3 py-1 ${comparing ? "bg-white shadow-low" : "text-navy/60"}`}>
+                    So với bản cũ
+                  </button>
+                </div>
+              )}
+              {comparing && d?.status === "edited" ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-outline p-3">
+                    <p className="mb-1 text-xs font-extrabold uppercase tracking-wide text-navy/55">Phiên bản {previous.versionNo}</p>
+                    <DiffText before={before} after={after} side="before" />
+                  </div>
+                  <div className="rounded-2xl border-2 border-primary/30 p-3">
+                    <p className="mb-1 text-xs font-extrabold uppercase tracking-wide text-primary-dark">Phiên bản {listing.versionNo} (đang duyệt)</p>
+                    <DiffText before={before} after={after} side="after" />
+                  </div>
+                </div>
+              ) : (
+                <p className="whitespace-pre-line">{after}</p>
+              )}
               {page.audioUrl && <audio controls preload="none" src={page.audioUrl} className="h-9 w-full max-w-md" aria-label={`Giọng đọc trang ${page.pageOrder}`} />}
               {canAct && (
                 <div className="flex flex-wrap items-end gap-2">

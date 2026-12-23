@@ -101,10 +101,29 @@ function ListingDetailPage() {
               </span>
             </div>
             <div className="flex items-start justify-between gap-3">
-              <h1 className="text-3xl">{l.title}</h1>
+              <h1 className="text-3xl">
+                {l.title}
+                {(l.versionNo > 1 || l.latestVersion) && (
+                  <span className="ml-3 inline-block rounded-full bg-primary-tint px-3 py-1 align-middle text-sm font-bold text-primary-dark">Phiên bản {l.versionNo}</span>
+                )}
+              </h1>
               {!l.isMine && <ReportListingButton listing={l} />}
             </div>
             {l.description && <p className="text-navy/70">{l.description}</p>}
+            {(l.latestVersion || l.previousVersion) && (
+              <div className="flex flex-wrap gap-2 text-sm">
+                {l.latestVersion && (
+                  <Link to={ROUTES.PARENT.marketplaceListing(l.latestVersion.id)} className="inline-flex items-center gap-1 rounded-full bg-primary-tint px-3 py-1.5 font-bold text-primary-dark hover:underline">
+                    Đã có Phiên bản {l.latestVersion.versionNo} mới hơn <ChevronRight size={15} />
+                  </Link>
+                )}
+                {l.previousVersion && (
+                  <Link to={ROUTES.PARENT.marketplaceListing(l.previousVersion.id)} className="inline-flex items-center gap-1 rounded-full bg-navy-tint px-3 py-1.5 font-semibold text-navy/80 hover:underline">
+                    <ArrowLeft size={15} /> Phiên bản {l.previousVersion.versionNo} (bản trước)
+                  </Link>
+                )}
+              </div>
+            )}
           </div>
         </div>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-navy/60">
@@ -154,7 +173,7 @@ function ListingDetailPage() {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-1 font-bold text-secondary-dark">
-                <Check size={18} /> Ba mẹ đã có truyện này
+                <Check size={18} /> Ba mẹ đã có {l.versionNo > 1 || l.latestVersion ? `phiên bản ${l.versionNo} của truyện này` : "truyện này"}
               </p>
               {!free && <OwnedRefund listingId={l.id} />}
             </div>

@@ -51,7 +51,13 @@ function ListingCard({ listing }) {
               <b className="text-navy">{listing.ratingAvg.toFixed(1)}</b> ({formatNumber(listing.ratingCount)})
             </span>
           </div>
-          <h3 className="line-clamp-2 text-lg transition-colors group-hover:text-primary-dark">{listing.title}</h3>
+          <h3 className="line-clamp-2 text-lg transition-colors group-hover:text-primary-dark">
+            {listing.title}
+            {/* Các phiên bản bán song song, cùng tên → nhãn để phân biệt (bản gốc không gắn nhãn) */}
+            {listing.versionNo > 1 && (
+              <span className="ml-2 inline-block rounded-full bg-primary-tint px-2 py-0.5 align-middle text-xs font-bold text-primary-dark">Phiên bản {listing.versionNo}</span>
+            )}
+          </h3>
           <p className="line-clamp-2 text-sm text-navy/65">{listing.description}</p>
         </div>
 

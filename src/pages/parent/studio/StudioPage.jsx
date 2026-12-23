@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpen, BookPlus, Bot, CalendarDays, ChevronRight, Clock, EyeOff, Globe, Loader2, Lock, PenLine, Plus } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { BookOpen, BookPlus, Bot, CalendarDays, ChevronRight, Clock, EyeOff, Globe, Loader2, Lock, PenLine, Plus, RefreshCw } from "lucide-react";
 import CaselTag from "../../../components/parent/library/CaselTag";
 import { coverOf } from "../../../components/parent/library/storyMeta";
 import StoryCover from "../../../components/parent/StoryCover";
@@ -10,6 +11,8 @@ import { STORY_STATUS_LABELS } from "../../../constants/story";
 import { STORY_LENGTH_LABELS } from "../../../constants/casel";
 import { ROUTES } from "../../../constants/routes";
 import { KEEP_PREVIOUS, useStories } from "../../../hooks/useStudio";
+import { getMyListings } from "../../../services/sellingService";
+import { groupListingChains, versionLabel } from "../../../utils/listingVersions";
 
 const statusOf = (story) => {
   if (story.status === "generating") return { label: STORY_STATUS_LABELS.generating, tone: "bg-primary-tint text-primary-dark" };
@@ -56,6 +59,9 @@ function StudioPage() {
   const [filter, setFilter] = useState("all");
   const { data, isLoading, isPlaceholderData, error } = useStories({ limit: 50, ...(filter !== "all" && { publication: filter }) }, KEEP_PREVIOUS);
   const stories = data?.data ?? [];
+  // Truyện của nhà đang có trên Chợ → tên đang bán + lối vào "Cập nhật phiên bản"
+  const { data: myListings } = useQuery({ queryKey: ["selling", "listings"], queryFn: getMyListings, staleTime: 30_000 });
+  const saleOf = new Map(groupListingChains(myListings ?? []).filter((g) => g.sourceStoryId && (g.latestLive || g.pending)).map((g) => [g.sourceStoryId, g]));
   const counts = data?.meta?.counts;
   const totalAll = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : null;
   // Tab "Tạm gỡ" chỉ hiện khi có truyện bị tạm gỡ (hoặc đang chọn) để thanh lọc gọn
@@ -106,8 +112,9 @@ function StudioPage() {
           const status = statusOf(story);
           const pub = PUBLICATION[story.publication?.state] ?? PUBLICATION.private;
           const day = dateOf(story);
+          const sale = saleOf.get(story.id);
           return (
-            <li key={story.id} className="card flex flex-wrap items-center gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-mid sm:flex-nowrap">
+            <li key={story.id} className={`card flex${sale?.latestLive ? " ring-2 ring-secondary/40" : ""} flex-wrap items-center gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-mid sm:flex-nowrap`}>
               <Link to={ROUTES.PARENT.studioStory(story.id)} className="flex min-w-0 flex-1 items-center gap-4">
                 <StoryCover cover={coverOf(story)} title={story.title} size="sm" className="h-20 w-20 shrink-0 rounded-2xl" />
                 <div className="min-w-0 flex-1 space-y-2">
@@ -119,6 +126,11 @@ function StudioPage() {
                     </span>
                   </div>
                   <h2 className="truncate text-lg">{story.title}</h2>
+                  {sale && (
+                    <p className="text-sm font-semibold text-secondary-dark">
+                      Bán với tên “{sale.title}”{sale.liveCount > 0 && ` · ${sale.liveCount} phiên bản đang bán`}
+                    </p>
+                  )}
                   <p className="flex items-center gap-1 text-sm text-navy/60">
                     {story.mode === "manual" ? <PenLine size={14} /> : <Bot size={14} />}
                     {story.mode === "manual" ? "Tự viết" : `AI viết giúp · ${STORY_LENGTH_LABELS[story.length]}`} ·{" "}
@@ -133,6 +145,16 @@ function StudioPage() {
                 <ChevronRight className="shrink-0 text-navy/40" />
               </Link>
               {/* Chỉ truyện đã hoàn tất mới đưa vào tủ sách được; hộp tự báo nếu giọng đọc chưa xong. */}
+              {sale?.latestLive && !sale.pending && (
+                <Button variant="primary" size="sm" icon={RefreshCw} to={ROUTES.PARENT.sellingUpdate(sale.latestLive.id)} className="w-full shrink-0 sm:w-auto">
+                  Cập nhật phiên bản
+                </Button>
+              )}
+              {sale?.pending && sale.latestLive && (
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-navy-tint px-3 py-1.5 text-xs font-bold text-navy/70">
+                  <Clock size={13} /> {versionLabel(sale.pending.versionNo)} chờ duyệt
+                </span>
+              )}
               {story.reviewedAt && (
                 <Button variant="secondary" size="sm" icon={BookPlus} onClick={() => setShelfStory(story)} className="w-full shrink-0 sm:w-auto">
                   Thêm vào tủ sách
