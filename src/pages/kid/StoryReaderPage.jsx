@@ -15,7 +15,8 @@ const STAGE_EMOJI = ["🏡", "🌳", "🧸", "🌙", "🌈", "🦉"];
 
 /**
  * Đọc truyện tuyến tính (rev8): trang → (điểm dừng sau trang, nếu có) → trang tiếp.
- * Không qua được trang khi điểm dừng ngay sau nó chưa xong. Tranh: ảnh giữ chỗ (luồng ảnh đã bỏ).
+ * Không qua được trang khi điểm dừng ngay sau nó chưa xong. Truyện có tranh AI: khung tranh bên trái (trang chưa có
+ * tranh dùng hình giữ chỗ); truyện không có tranh nào: chỉ hiện chữ, không vẽ hình giả.
  */
 function Reader({ session, story }) {
   const navigate = useNavigate();
@@ -38,6 +39,7 @@ function Reader({ session, story }) {
   const checkpoint = useMemo(() => story.checkpoints.find((c) => c.afterPageId === page.id), [story, page]);
   const checkpointDone = !checkpoint || results.get(checkpoint.id)?.done;
   const isLast = index === pages.length - 1;
+  const hasPictures = pages.some((p) => p.imageUrl);
 
   // Sang trang mới: đọc trang (nếu không tắt tiếng), lưu tiến độ.
   useEffect(() => {
@@ -83,17 +85,21 @@ function Reader({ session, story }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className={`grid h-72 place-items-center rounded-stage bg-gradient-to-br shadow-mid sm:h-96 lg:col-span-6 ${STAGE_TONES[index % STAGE_TONES.length]}`}>
-          {page.imageUrl ? (
-            <img src={page.imageUrl} alt="" className="h-full w-full rounded-stage object-cover" />
-          ) : (
-            <span className="text-[140px] drop-shadow-xl select-none" aria-hidden="true">
-              {STAGE_EMOJI[index % STAGE_EMOJI.length]}
-            </span>
-          )}
-        </div>
-        <article className="flex flex-col justify-between gap-4 rounded-stage bg-white p-6 shadow-low lg:col-span-6">
-          <p className="font-display text-2xl leading-relaxed whitespace-pre-line">{page.text}</p>
+        {hasPictures && (
+          <div className={`grid h-72 place-items-center rounded-stage bg-gradient-to-br shadow-mid sm:h-96 lg:col-span-6 ${STAGE_TONES[index % STAGE_TONES.length]}`}>
+            {page.imageUrl ? (
+              <img src={page.imageUrl} alt="" className="h-full w-full rounded-stage object-cover" />
+            ) : (
+              <span className="text-[140px] drop-shadow-xl select-none" aria-hidden="true">
+                {STAGE_EMOJI[index % STAGE_EMOJI.length]}
+              </span>
+            )}
+          </div>
+        )}
+        <article
+          className={`flex flex-col justify-between gap-4 rounded-stage bg-white shadow-low ${hasPictures ? "p-6 lg:col-span-6" : "min-h-72 p-8 sm:p-10 lg:col-span-12"}`}
+        >
+          <p className={`font-display leading-relaxed whitespace-pre-line ${hasPictures ? "text-2xl" : "text-2xl sm:text-3xl"}`}>{page.text}</p>
           {page.audioUrl && (
             <button type="button" onClick={() => playAudio(page.audioUrl)} className="inline-flex items-center gap-2 self-start rounded-full bg-secondary-tint px-5 py-2.5 font-bold text-secondary-dark">
               <Volume2 size={20} /> Nghe lại trang này
