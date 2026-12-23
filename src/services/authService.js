@@ -72,9 +72,17 @@ export const logout = async () => {
 
 /**
  * POST /auth/forgot-password { email } — BE gửi mã khôi phục (hạn 1 giờ) qua email.
- * Luôn trả thành công kể cả khi email không tồn tại (tránh dò email đã đăng ký).
+ * Lỗi ném ra kèm `status`: 404 email chưa đăng ký · 403 tài khoản bị khoá · 502 không gửi được email.
  */
-export const requestPasswordReset = (email) => postAuth("post", "/auth/forgot-password", { email });
+export const requestPasswordReset = async (email) => {
+  try {
+    return await postAuth("post", "/auth/forgot-password", { email });
+  } catch (error) {
+    error.status = error.cause?.response?.status;
+    if (error.status === 502) error.message = "Chưa gửi được email, ba mẹ thử lại nhé";
+    throw error;
+  }
+};
 
 /** POST /auth/reset-password { token, newPassword } — BE thu hồi mọi phiên đăng nhập sau khi đặt lại */
 export const resetPassword = ({ token, newPassword }) => postAuth("post", "/auth/reset-password", { token, newPassword });
