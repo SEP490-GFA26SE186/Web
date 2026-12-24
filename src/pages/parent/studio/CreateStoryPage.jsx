@@ -126,8 +126,16 @@ const SKILL_SOURCE = {
 };
 
 /** Lỗi phân tích / tạo truyện "Kể chuyện nhà mình" → lời tiếng Việt (502: AI lỗi; 429: quá lượt trong ngày). */
+/** Lỗi có tính vi phạm AI: từ bị chặn + câu "lần thứ X/Y" (hoặc đã tạm khoá) của BE. */
+const violationText = (err) =>
+  err.aiViolation && err.serverMessage
+    ? [...new Set([...(err.errors ?? []).map((e) => e.message), err.serverMessage])].join("\n")
+    : null;
+
 const familyError = (err) => {
   if (err.status === 502 || err.status >= 500) return "Chưa phân tích được, ba mẹ thử lại nhé";
+  const violation = violationText(err);
+  if (violation) return violation;
   if (err.status === 429) return err.message || "Hôm nay ba mẹ đã phân tích nhiều lần rồi, mai thử lại nhé";
   return err.errors?.[0]?.message || err.message;
 };
@@ -309,7 +317,7 @@ function CreateStoryPage() {
       await checkText.mutateAsync(payload);
       return true;
     } catch (err) {
-      setError(err.errors?.map((e) => e.message).join("\n") || err.message);
+      setError(violationText(err) || err.errors?.map((e) => e.message).join("\n") || err.message);
       return false;
     }
   };
@@ -624,7 +632,7 @@ function CreateStoryPage() {
           <Loader2 size={16} className="animate-spin" /> Đang đọc lại chuyện với kỹ năng ba mẹ chọn… (thường 10–30 giây)
         </p>
       )}
-      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+      {error && <p role="alert" className="text-sm font-semibold whitespace-pre-line text-danger">{error}</p>}
     </section>
   );
 
@@ -773,7 +781,7 @@ function CreateStoryPage() {
                     <Button size="lg" iconRight={ArrowRight} loading={analyze.isPending} onClick={() => runAnalyze()} disabled={busy}>
                       Xem bé sẽ tập gì
                     </Button>
-                    {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+                    {error && <p role="alert" className="text-sm font-semibold whitespace-pre-line text-danger">{error}</p>}
                   </section>
                 )
               ) : (
@@ -927,7 +935,7 @@ function CreateStoryPage() {
                           {isAi ? "Tạo & cho AI viết" : "Tạo truyện"}
                         </Button>
                       </div>
-                      {error && <p className="text-sm font-semibold text-danger">{error}</p>}
+                      {error && <p role="alert" className="text-sm font-semibold whitespace-pre-line text-danger">{error}</p>}
                     </section>
                   )}
 
