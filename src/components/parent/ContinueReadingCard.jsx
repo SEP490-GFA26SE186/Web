@@ -3,7 +3,7 @@ import { ROUTES } from "../../constants/routes";
 import { formatRelativeDay } from "../../utils/format";
 import { Badge, Button, Card, ProgressBar } from "../ui";
 import CaselTag from "./library/CaselTag";
-import { coverOf } from "./library/storyMeta";
+import { coverOf, getCompetency, getOriginLabel } from "./library/storyMeta";
 import StoryCover from "./StoryCover";
 
 // Truyện bé đang đọc dở gần nhất (bookshelf item có readingProgress chưa hoàn thành)
@@ -30,15 +30,11 @@ function ContinueReadingCard({ story }) {
             <Badge tone="primary" icon={BookOpen}>
               Đang đọc dở
             </Badge>
-            <CaselTag competency={story.topic?.competency} className="bg-secondary-tint" />
+            <CaselTag competency={getCompetency(story)} className="bg-secondary-tint" />
           </div>
 
           <h2 className="text-2xl leading-tight tracking-tight md:text-[28px]">{story.title}</h2>
-          {story.topic && (
-            <p className="mt-2 text-[15px] text-navy/65">
-              Bài học: <span className="font-semibold text-navy">{story.topic.title}</span>
-            </p>
-          )}
+          <p className="mt-2 text-[15px] font-semibold text-navy/80">{getOriginLabel(story)}</p>
 
           <div className="mt-5 max-w-xl">
             <div className="mb-2 flex items-baseline justify-between gap-3 text-xs">

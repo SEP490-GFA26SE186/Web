@@ -1,6 +1,17 @@
 // Helpers hiển thị trạng thái truyện trong tủ sách, dùng chung cho dạng lưới và danh sách.
 // Dữ liệu theo bookshelf_items: readingProgress = null khi bé chưa mở truyện lần nào.
 
+// Năng lực CASEL của truyện (badge + lọc): chuyện mẫu → theo chuyện mẫu; Kể chuyện nhà mình → theo kỹ năng chính.
+// Truyện tự viết / chỉ kể truyện (không chấm) → null.
+export const getCompetency = (story) => story.competency ?? story.topic?.competency ?? null;
+
+// Dòng nguồn gốc của truyện, theo lối vào tạo truyện (entry)
+export const getOriginLabel = (story) => {
+  if (story.topic) return `Chuyện mẫu: ${story.topic.title}`;
+  if (story.entry === "family") return story.primarySkill ? `Kỹ năng: ${story.primarySkill.name}` : "Kể chuyện nhà mình";
+  return "Truyện tự viết";
+};
+
 export const getReadingStatus = (story) =>
   !story.readingProgress ? "not_started" : story.readingProgress.isCompleted ? "completed" : "reading";
 

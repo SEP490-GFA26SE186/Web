@@ -4,7 +4,7 @@ import { ROUTES } from "../../../constants/routes";
 import { formatRelativeDay } from "../../../utils/format";
 import StoryCover from "../StoryCover";
 import CaselTag from "./CaselTag";
-import { coverOf } from "./storyMeta";
+import { coverOf, getCompetency, getOriginLabel } from "./storyMeta";
 
 const accents = {
   primary: { bar: "bg-primary", text: "text-primary-dark", hover: "group-hover:text-primary-dark", progress: "from-primary-dark to-primary", button: "bg-primary" },
@@ -28,13 +28,13 @@ function ContinueReadingItem({ story, accent = "primary" }) {
       <div className="flex min-w-0 flex-1 flex-col justify-between py-1">
         <div>
           <div className="flex items-center justify-between gap-2">
-            <CaselTag competency={story.topic?.competency} className="bg-secondary-tint" />
+            <CaselTag competency={getCompetency(story)} className="bg-secondary-tint" />
             <span className="shrink-0 text-xs text-navy/60">
               Trang {currentPageOrder}/{story.totalPages}
             </span>
           </div>
           <h3 className={`mt-2 line-clamp-1 text-xl transition-colors ${a.hover}`}>{story.title}</h3>
-          {story.topic && <p className="mt-1 line-clamp-1 text-sm text-navy/65">Bài học: {story.topic.title}</p>}
+          <p className="mt-1 line-clamp-1 text-sm text-navy/65">{getOriginLabel(story)}</p>
         </div>
 
         <div className="mt-4">

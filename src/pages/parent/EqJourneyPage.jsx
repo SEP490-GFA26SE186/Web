@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookOpenCheck, ChevronRight, Info, Loader2, MessageCircleHeart, Search, Sparkles, TrendingUp } from "lucide-react";
+import { BookOpenCheck, ChevronRight, Info, Loader2, Search, Sparkles, TrendingUp } from "lucide-react";
 import Modal from "../../components/common/Modal";
 import { LevelBadge, RadarChart } from "../../components/parent/EqRadarCard";
 import CaselTag from "../../components/parent/library/CaselTag";
@@ -189,10 +189,6 @@ function EqJourneyPage() {
     for (const e of r?.evidence ?? []) m.set(e.subSkillId, [...(m.get(e.subSkillId) ?? []), e]);
     return m;
   }, [r?.evidence]);
-  const subSkillName = useMemo(
-    () => new Map((r?.competencies ?? []).flatMap((c) => c.subSkills.map((s) => [s.id, s.nameVi]))),
-    [r?.competencies],
-  );
 
   if (isEmpty) return <NoChildState />;
   if (isLoading || !child) return <Loader2 size={32} className="animate-spin text-primary" />;
@@ -281,44 +277,6 @@ function EqJourneyPage() {
         ))}
       </div>
 
-      <section className="card space-y-3 p-5">
-        <h2 className="flex items-center gap-2 text-lg">
-          <MessageCircleHeart size={19} className="text-primary" /> Gợi ý trò chuyện
-        </h2>
-        {r.conversation.length === 0 ? (
-          <p className="text-sm text-navy/60">Khi {r.childName} đọc truyện, câu hỏi gợi ý để ba mẹ trò chuyện cùng con sẽ hiện ở đây.</p>
-        ) : (
-          <ul className="grid gap-3 lg:grid-cols-3">
-            {r.conversation.map((s) => (
-              <li key={s.storyId} className="space-y-2 rounded-2xl bg-surface p-4 text-sm">
-                <p className="font-display font-bold">“{s.storyTitle}”</p>
-                {s.subSkillId && subSkillName.get(s.subSkillId) && (
-                  <p className="text-xs font-semibold text-secondary-dark">{subSkillName.get(s.subSkillId)}</p>
-                )}
-                {s.prompts.length > 0 && (
-                  <div>
-                    <p className="text-xs font-semibold text-navy/55">Ba mẹ có thể hỏi con:</p>
-                    <ul className="mt-1 list-disc space-y-1 pl-5">
-                      {s.prompts.map((p) => (
-                        <li key={p}>{p}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {s.reflection && (
-                  <div className="rounded-xl bg-white p-3">
-                    <p className="text-xs font-semibold text-navy/55">Câu hỏi liên hệ bản thân trong truyện:</p>
-                    <p className="mt-0.5">{s.reflection.question}</p>
-                    <p className="mt-1 text-xs text-navy/55">
-                      {s.reflection.answered ? "Con đã trả lời câu này trong truyện. Ba mẹ hỏi lại để nghe con kể thêm nhé." : "Con chưa trả lời câu này, ba mẹ có thể hỏi con."}
-                    </p>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       <section className="card space-y-3 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
