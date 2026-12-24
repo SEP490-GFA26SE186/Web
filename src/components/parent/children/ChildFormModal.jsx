@@ -5,16 +5,31 @@ import Modal from "../../common/Modal";
 import AppearanceHints from "../AppearanceHints";
 import { isoToViDate, parseViDate, toIsoDate } from "../../../utils/date";
 
-const today = toIsoDate(new Date());
-const minDate = `${new Date().getFullYear() - 12}-01-01`;
+// Độ tuổi hồ sơ bé: 5–12 tuổi tính theo ngày sinh (khớp CHILD_AGE_MIN / CHILD_AGE_MAX của BE)
+const CHILD_AGE_MIN = 5;
+const CHILD_AGE_MAX = 12;
+const yearsBefore = (n) => {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - n);
+  return d;
+};
+// Sinh muộn nhất: hôm nay tròn CHILD_AGE_MIN tuổi
+const maxDate = toIsoDate(yearsBefore(CHILD_AGE_MIN));
+// Sinh sớm nhất: hôm nay chưa tròn CHILD_AGE_MAX + 1 tuổi
+const minDate = (() => {
+  const d = yearsBefore(CHILD_AGE_MAX + 1);
+  d.setDate(d.getDate() + 1);
+  return toIsoDate(d);
+})();
 
 /** Kiểm tra ngày sinh gõ tay; trả về thông báo lỗi hoặc "" nếu hợp lệ */
 const validateBirthDate = (text) => {
   if (!text) return "Ba mẹ nhập ngày sinh của bé nhé";
   const iso = parseViDate(text);
   if (!iso) return "Ngày sinh chưa đúng, ba mẹ nhập theo dạng dd/mm/yyyy (VD 10/05/2020)";
-  if (iso > today) return "Ngày sinh không được sau hôm nay";
-  if (iso < minDate) return `Ngày sinh phải từ ${isoToViDate(minDate)} trở đi (bé tối đa 12 tuổi)`;
+  if (iso > toIsoDate(new Date())) return "Ngày sinh không được sau hôm nay";
+  if (iso > maxDate || iso < minDate)
+    return `Ngày sinh phải từ ${isoToViDate(minDate)} đến ${isoToViDate(maxDate)} (bé từ ${CHILD_AGE_MIN} đến ${CHILD_AGE_MAX} tuổi)`;
   return "";
 };
 
@@ -92,7 +107,7 @@ function ChildFormModal({ open, onClose, child, onSubmit, isPending, error: serv
             // Gõ xong rời ô mới báo lỗi, tránh báo khi đang gõ dở
             onBlur={() => form.birthDate && setBirthDateError(validateBirthDate(form.birthDate))}
             min={minDate}
-            max={today}
+            max={maxDate}
             aria-invalid={!!birthDateError}
             aria-describedby={birthDateError ? "child-birth-date-error" : "child-birth-date-hint"}
             className={`${inputClass} ${birthDateError ? "border-danger focus:border-danger focus:ring-danger/15" : ""}`}
