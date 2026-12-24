@@ -3,7 +3,7 @@ import { Bot, CheckCircle2, FileText, ShoppingCart, Star, Store, Type, Volume2 }
 import { ROUTES } from "../../../constants/routes";
 import { formatNumber, formatVND } from "../../../utils/format";
 import CaselTag from "../library/CaselTag";
-import { coverOf } from "../library/storyMeta";
+import { coverOf, getCompetency, getOriginLabel } from "../library/storyMeta";
 import StoryCover from "../StoryCover";
 
 function PriceBadge({ priceVnd }) {
@@ -29,7 +29,7 @@ function ListingCard({ listing }) {
         className="h-44 w-full"
       >
         <span className="absolute top-3 left-3">
-          <CaselTag competency={topic?.competency} short />
+          <CaselTag competency={getCompetency(listing)} short />
         </span>
         <span className="absolute top-3 right-3">
           <PriceBadge priceVnd={Number(priceVnd)} />
@@ -62,7 +62,7 @@ function ListingCard({ listing }) {
         </div>
 
         <div className="flex flex-col gap-2 pt-1 text-xs text-navy/60">
-          {topic && <p className="line-clamp-1 font-semibold text-secondary-dark">Bài học: {topic.title}</p>}
+          <p className="line-clamp-1 font-semibold text-secondary-dark">{getOriginLabel(listing)}</p>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="flex items-center gap-1">
               <FileText size={12} /> {listing.totalPages} trang
