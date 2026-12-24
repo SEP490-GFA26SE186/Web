@@ -1,4 +1,4 @@
-import { PlusCircle, Search, Sparkles } from "lucide-react";
+import { PlusCircle, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CASEL_OPTIONS } from "../../../constants/casel";
 import { ROUTES } from "../../../constants/routes";
@@ -27,10 +27,6 @@ function LibraryHero({ childName, counts, search, onSearchChange, competency, on
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold shadow-low">
-            <Sparkles size={16} className="text-primary" />
-            {counts ? `${counts.completed}/${counts.all}` : "…"} Đã đọc xong
-          </span>
           <Link to={ROUTES.PARENT.STUDIO} className="btn-primary px-5 py-2 text-sm">
             <PlusCircle size={18} /> Tạo truyện mới
           </Link>

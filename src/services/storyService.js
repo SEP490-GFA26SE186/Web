@@ -8,6 +8,9 @@ export class StoryApiError extends Error {
     super(getErrorMessage(error), { cause: error });
     this.status = error.response?.status;
     this.errors = error.response?.data?.errors ?? [];
+    // Vi phạm AI (từ khoá chặn): message của BE nói lần thứ mấy / đã bị khoá → hiện kèm từ bị chặn
+    this.aiViolation = error.response?.data?.details?.aiViolation ?? null;
+    this.serverMessage = error.response?.data?.message ?? null;
   }
 }
 

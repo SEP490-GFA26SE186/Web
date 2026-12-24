@@ -4,7 +4,7 @@ import { ArrowLeft, Bot, Check, ChevronRight, FileText, Loader2, ShieldCheck, Sh
 import RefundModal from "../../../components/parent/billing/RefundModal";
 import { refundState } from "../../../components/parent/billing/refundMeta";
 import CaselTag from "../../../components/parent/library/CaselTag";
-import { coverOf } from "../../../components/parent/library/storyMeta";
+import { coverOf, getCompetency, getOriginLabel } from "../../../components/parent/library/storyMeta";
 import StoryCover from "../../../components/parent/StoryCover";
 import ListingReviews from "../../../components/parent/marketplace/ListingReviews";
 import ReportListingButton from "../../../components/parent/marketplace/ReportListingButton";
@@ -89,7 +89,7 @@ function ListingDetailPage() {
           <StoryCover cover={coverOf(l)} title={l.title} className="aspect-square w-full shrink-0 rounded-2xl shadow-low sm:w-48" />
           <div className="min-w-0 flex-1 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <CaselTag competency={l.topic?.competency} className="bg-secondary-tint" />
+              <CaselTag competency={getCompetency(l)} className="bg-secondary-tint" />
               {l.topic && <span className="tag-eq">{l.topic.ageMin}–{l.topic.ageMax} tuổi</span>}
               {l.hasAiContent && (
                 <span className="tag-theme">
@@ -127,7 +127,7 @@ function ListingDetailPage() {
           </div>
         </div>
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-navy/60">
-          {l.topic && <span>Bài học: {l.topic.title}</span>}
+          <span>{getOriginLabel(l)}</span>
           <span className="flex items-center gap-1">
             <FileText size={14} /> {l.totalPages} trang • {l.checkpointCount} điểm dừng
           </span>

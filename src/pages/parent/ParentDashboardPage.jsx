@@ -6,10 +6,9 @@ import ListingCard from "../../components/parent/marketplace/ListingCard";
 import NoChildState from "../../components/parent/NoChildState";
 import { Button, Card, EmptyState, Skeleton, StatTile } from "../../components/ui";
 import { ROUTES } from "../../constants/routes";
-import { useChildBookshelf, useChildOverview, useChildUsage, useSelectedChild } from "../../hooks/useChildProfile";
+import { useChildBookshelf, useChildOverview, useSelectedChild } from "../../hooks/useChildProfile";
 import { useListings } from "../../hooks/useMarketplace";
 import { usePendingDrafts, useParentProfile } from "../../hooks/useParent";
-import { vnDateOffset } from "../../utils/child";
 
 const getGreeting = () => {
   const h = new Date().getHours();
@@ -44,7 +43,6 @@ function ParentDashboardPage() {
   const { child, isEmpty } = useSelectedChild();
   const parent = useParentProfile();
   const overview = useChildOverview(child?.id);
-  const yesterday = useChildUsage(child?.id, vnDateOffset(-1));
   const bookshelf = useChildBookshelf(child?.id, { limit: 1 });
   const drafts = usePendingDrafts();
   const featured = useListings({ sort: "best_selling", limit: 3 });
@@ -71,7 +69,6 @@ function ParentDashboardPage() {
   }
 
   const { todayUsage, readingStats, eqReport } = overview.data;
-  const usageDelta = yesterday.data ? todayUsage.usedMinutes - yesterday.data.usedMinutes : null;
   const continueReading = bookshelf.data?.continueReading[0];
   const pendingDrafts = drafts.data ?? [];
 
@@ -103,8 +100,6 @@ function ParentDashboardPage() {
           tone="primary"
           label="Thời gian đọc hôm nay"
           value={`${todayUsage.usedMinutes} phút`}
-          trend={usageDelta}
-          trendLabel={usageDelta == null ? null : "phút so với hôm qua"}
         />
         <StatTile
           index={1}

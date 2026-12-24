@@ -45,7 +45,7 @@ function StoryItem({ item, order, onRefund }) {
           {st && <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${st.tone}`}>{st.label}</span>}
         </div>
         <p className="mt-0.5 text-sm text-navy/60">
-          {formatNumber(item.unitPriceVnd)}đ · mua {formatDate(order.paidAt)} · mã {order.payosOrderCode}
+          {formatNumber(item.unitPriceVnd)}đ · mua lúc {formatDate(order.paidAt)}
         </p>
         {item.refund?.status === "pending" && <PendingSteps refund={item.refund} />}
         {item.refund?.decisionNote && <p className="mt-1 text-sm text-navy/70">Quản trị viên: {item.refund.decisionNote}</p>}
@@ -68,7 +68,7 @@ function PlanItem({ item, order }) {
     <li className="flex flex-wrap items-center gap-2 py-3 text-sm">
       <span className="font-bold">Gói {item.title}</span>
       <span className="text-navy/60">
-        {formatNumber(item.unitPriceVnd)}đ · {formatDate(order.paidAt)} · mã {order.payosOrderCode}
+        {formatNumber(item.unitPriceVnd)}đ · {formatDate(order.paidAt)}
       </span>
       <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-navy/60">Không hoàn tiền</span>
     </li>
